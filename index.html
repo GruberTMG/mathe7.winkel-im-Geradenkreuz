@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winkel an Geradenkreuzungen – Klasse 7</title>
+<style>
+:root{
+  --bg:#f5f3ee; --card:#fff; --ink:#1d2433; --mut:#5d6677; --line:#d9d4c7;
+  --pri:#1f4e9c; --pri2:#e6eefa; --acc:#f2b134; --accs:#fff5da;
+  --ok:#1f8a4c; --oks:#e2f4e8; --bad:#c8402f; --bads:#fbe8e4;
+  --S:#7a4cc2; --N:#df7a12; --St:#1f6fd1; --W:#13906a; --M:#a8481a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+#app{max-width:820px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header#top{position:sticky;top:0;z-index:6;background:var(--pri);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px}
+#menuBtn{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;width:42px;height:38px;font-size:20px;cursor:pointer}
+.ttl{font-weight:700;font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pts{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 11px;font-size:14px;font-weight:600;white-space:nowrap}
+nav#stations{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:54px;z-index:5}
+.stn{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:14px;cursor:pointer;color:var(--mut);font-weight:600}
+.stn.cur{background:var(--pri);border-color:var(--pri);color:#fff}
+.stn.done{border-color:var(--ok);color:var(--ok)}
+.stn.cur.done{color:#fff}
+main#page{flex:1;padding:14px 14px 100px}
+footer#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(245,243,238,.97);border-top:1px solid var(--line)}
+footer#nav .in{max-width:820px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:10px}
+#pgno{font-size:14px;color:var(--mut)}
+h1{font-size:28px;line-height:1.2;margin:6px 0 10px}
+h2{font-size:23px;line-height:1.25;margin:8px 0 10px}
+h3{font-size:19px;margin:18px 0 6px}
+h4{margin:0 0 4px;font-size:17px}
+p{margin:8px 0}
+.small{font-size:14px;color:var(--mut)}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.06);margin:12px 0}
+.card h3{margin-top:2px}
+.hero{background:linear-gradient(135deg,#1f4e9c,#2d6cc9);color:#fff;border-radius:16px;padding:18px 18px 16px;margin:4px 0 12px}
+.hero .kicker{font-size:14px;opacity:.85;font-weight:600;letter-spacing:.02em}
+.hero .meta{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;margin-top:4px}
+ol.way{margin:6px 0 0;padding-left:22px} ol.way li{margin:3px 0}
+.tipsteps{display:grid;gap:8px;margin:6px 0}
+.tipsteps>div{display:flex;gap:10px;align-items:center;font-size:15px}
+.tb{flex:0 0 auto;display:inline-block;background:var(--accs);border:1.5px solid var(--acc);border-radius:10px;padding:3px 9px;font-weight:700;font-size:14px;min-width:118px;text-align:center}
+.tb.sol{background:var(--pri2);border-color:var(--pri)}
+.btn{font-weight:650;border-radius:12px;padding:9px 16px;border:2px solid var(--pri);background:#fff;color:var(--pri);cursor:pointer;min-height:44px}
+.btn.primary{background:var(--pri);color:#fff}
+.btn.big{font-size:19px;padding:12px 22px;margin-top:6px}
+.btn.ghost{border-color:var(--line);color:var(--mut)}
+.btn:disabled{opacity:.35;cursor:default}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:#e6e1d3;color:#4a4537;margin:0 6px 4px 0;vertical-align:middle}
+.badge.B{background:#dde8f8;color:var(--pri)}
+.badge.M{background:#fbe2d0;color:var(--M)}
+.status{font-size:15px;font-weight:600;color:var(--mut);margin:-2px 0 8px}
+.status.ok{color:var(--ok)} .status.sol{color:#8a6a10}
+.prompt{font-size:18px}
+.how{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+.practice{background:#efe9ff;border:2px dashed var(--S);border-radius:12px;padding:8px 12px;font-size:15px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.figwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;margin:12px 0}
+svg.fig{width:100%;max-width:470px;height:auto;display:block;margin:0 auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+svg .ln{stroke:#2a3347;stroke-width:2.3}
+svg .arc{fill:none;stroke:#2a3347;stroke-width:1.6}
+svg .arc.given{stroke:#9a6a00;stroke-width:2.4}
+svg .wf{fill:none}
+svg .pt{fill:#2a3347}
+svg .chev{fill:none;stroke:#2a3347;stroke-width:2}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;pointer-events:none}
+svg .lname{font-size:17px;font-style:italic;font-weight:600;fill:#4a5263}
+svg .lb{font-size:19px;font-weight:700;fill:#1d2433;text-anchor:middle}
+svg .lb.muted{fill:#9aa0ab;font-weight:600}
+svg .lb.ask{fill:var(--pri)}
+svg .lb.given{fill:#6d4a00}
+svg .lv{font-size:15px;font-weight:700;fill:#6d4a00;text-anchor:middle}
+svg .lv.plain{fill:#384054;font-weight:600}
+svg .slotbox{fill:#fffdf5;stroke:#b0a78f;stroke-width:1.6;stroke-dasharray:4 3}
+svg .slotbox.filled{stroke:var(--pri);stroke-dasharray:none;fill:#eef3fc}
+svg .slotbox.ok{stroke:var(--ok);fill:var(--oks);stroke-dasharray:none}
+svg .slotbox.bad{stroke:var(--bad);fill:var(--bads);stroke-dasharray:none}
+svg .hit{fill:transparent;cursor:pointer}
+svg .hit:hover{fill:rgba(31,78,156,.07)}
+svg .hit.act{fill:rgba(242,177,52,.22);stroke:#d79a12;stroke-width:1.5;stroke-dasharray:5 3}
+svg .hl-sel{fill:#f6c453}
+svg .hl-given{fill:#f8d77e}
+svg .hl-S{fill:#d8c6f4}
+svg .hl-N{fill:#fbd6ae}
+svg .hl-St{fill:#c4dbfb}
+svg .hl-W{fill:#bfe9d8}
+svg .hl-ok{fill:#bfe8cc}
+svg .hl-bad{fill:#f7c6bd}
+svg .hl-ref{fill:#f6c453}
+svg .hl-act{fill:#fff0c2}
+svg .hl-focus{fill:#cfe0fb}
+svg .hl-acute{fill:#c4dbfb}
+svg .hl-obtuse{fill:#fbd6ae}
+svg .ov{stroke-width:7;stroke-linecap:round;opacity:.55;fill:none}
+svg .ov.St{stroke:var(--St)} svg .ov.W{stroke:var(--W)}
+svg .ccw{fill:none;stroke:var(--M);stroke-width:2;stroke-dasharray:6 4}
+svg .ccwh{fill:var(--M)}
+svg .cap{font-size:14px;fill:var(--mut);font-weight:600}
+.slider{display:block;padding:6px 10px 4px;font-size:15px;color:var(--mut);font-weight:600}
+.slider input{width:100%;accent-color:var(--pri);height:30px}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;padding:0 8px 6px}
+.tog{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:15px;font-weight:600;cursor:pointer}
+.tog.on.St{border-color:var(--St);background:#e3eefd;color:var(--St)}
+.tog.on.W{border-color:var(--W);background:#e0f5ec;color:var(--W)}
+.rel{border-left:6px solid;border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff;font-size:16px}
+.rel.S{border-color:var(--S)} .rel.N{border-color:var(--N)} .rel.St{border-color:var(--St)} .rel.W{border-color:var(--W)}
+.rel .eq{font-weight:700}
+.merk{border-radius:12px;padding:10px 14px;margin:10px 0;background:#fff;border:2px solid}
+.merk.S{border-color:var(--S)} .merk.N{border-color:var(--N)} .merk.St{border-color:var(--St)} .merk.W{border-color:var(--W)} .merk.T{border-color:var(--acc);background:var(--accs)}
+.merk h4{display:flex;align-items:center;gap:8px}
+.merk .f{font-weight:700;font-size:19px;margin-top:4px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.letters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.letter{background:#fff;border-radius:12px;text-align:center;padding:8px 4px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.letter .g{font-size:40px;line-height:1.1;color:var(--pri);font-weight:600}
+.letter .n{font-weight:700}
+.letter .w{font-size:13px;color:var(--mut)}
+table.sum{width:100%;border-collapse:collapse;font-size:15px;background:#fff;border-radius:12px;overflow:hidden}
+table.sum th,table.sum td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.sum th{background:#eef1f6;font-size:14px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+.steps li{counter-increment:s;position:relative;padding:6px 0 6px 40px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:5px;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.calc{background:#f3f5f9;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.7;overflow-x:auto}
+.calc .r{color:var(--mut);font-size:15px}
+/* Felder */
+.numgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.grp{font-size:14px;font-weight:700;color:var(--mut);margin:10px 0 0}
+.numcell{display:flex;align-items:center;gap:6px;padding:7px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;position:relative}
+.numcell label{font-weight:700;font-size:20px;min-width:44px;white-space:nowrap}
+.numcell input,.inl input{width:76px;font-size:20px;padding:5px 6px;border:2px solid #c9c3b3;border-radius:10px;text-align:center;background:#fff}
+.numcell input:focus,.inl input:focus,select:focus{outline:3px solid #9fc0f2;border-color:var(--pri)}
+.deg{font-size:20px;font-weight:600}
+.numcell.ok{border-color:var(--ok);background:var(--oks)} .numcell.bad{border-color:var(--bad);background:var(--bads)}
+.numcell.ok::after,.row.ok::after,.slot.ok::after,.inl.ok::after{content:"✓";color:var(--ok);font-weight:800;margin-left:auto;font-size:20px}
+.numcell.bad::after,.row.bad::after,.slot.bad::after,.inl.bad::after{content:"✗";color:var(--bad);font-weight:800;margin-left:auto;font-size:20px}
+.inl{display:inline-flex;align-items:center;gap:4px;border-radius:10px;padding:1px 4px}
+.inl.ok{background:var(--oks)} .inl.bad{background:var(--bads)}
+.inl.ok::after,.inl.bad::after{margin-left:2px;font-size:17px}
+select{font-size:17px;padding:6px 8px;border:2px solid #c9c3b3;border-radius:10px;background:#fff;max-width:100%}
+.chain{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;line-height:2.4;font-size:18px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;margin:8px 0}
+.row .q{flex:1 1 100%;font-size:17px;cursor:pointer}
+.row.focus{border-color:#e7b13a;box-shadow:0 0 0 3px #fbe7b4}
+.row.ok{border-color:var(--ok);background:var(--oks)} .row.bad{border-color:var(--bad);background:var(--bads)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.opt{border:2px solid #cfc9b9;background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;cursor:pointer;min-height:40px;font-weight:600;color:#3a4152;text-align:left}
+.opt.on{border-color:var(--pri);background:var(--pri2);color:var(--pri)}
+.opts.long{flex-direction:column}
+.opts.long .opt{border-radius:12px}
+.pickrow{width:100%;text-align:left;cursor:pointer;font-size:17px}
+.pickrow .n{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:#e8e3d6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.pickrow .q{flex:1 1 auto;cursor:pointer}
+.pickrow .a{flex:0 0 auto;min-width:46px;text-align:center;font-weight:800;font-size:20px;border:2px dashed #b9b2a0;border-radius:10px;padding:0 8px;background:#fffdf7}
+.pickrow.act{border-color:#e0a020;box-shadow:0 0 0 3px #fbe7b4}
+.slots{margin:8px 0}
+.slotrow{display:flex;align-items:center;gap:10px;margin:8px 0}
+.slabel{flex:0 0 auto;min-width:64px;font-weight:700}
+.slabel.wide{min-width:0;flex:0 0 38%}
+.glyph{font-size:34px;color:var(--pri);font-weight:600}
+.slot{flex:1;min-height:48px;border:2px dashed #b9b2a0;border-radius:12px;padding:8px 10px;background:#fffdf7;cursor:pointer;text-align:left;font-size:15px;display:flex;align-items:center;gap:6px}
+.slot .ph{color:#a39c8a;font-style:italic}
+.slot.filled{border-style:solid;border-color:var(--pri);background:#f4f7fd;font-weight:600}
+.slot.act{box-shadow:0 0 0 3px #f6cf6e;border-color:#d79a12}
+.slot.ok{border-color:var(--ok);background:var(--oks)} .slot.bad{border-color:var(--bad);background:var(--bads)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:10px;background:#efece4;border-radius:12px}
+.chips .lbl{flex:1 1 100%;font-size:13px;font-weight:700;color:var(--mut)}
+.chip{border:2px solid var(--pri);background:#fff;color:var(--pri);border-radius:12px;padding:8px 12px;font-weight:650;cursor:pointer;font-size:16px;text-align:left;min-height:44px}
+.chip.big{font-size:20px;min-width:72px;text-align:center}
+.chip.used{opacity:.35}
+.chip.armed{background:var(--pri);color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px;align-items:center}
+.fb{padding:12px 14px;border-radius:12px;margin:10px 0;font-size:16px}
+.fb.ok{background:var(--oks);border:2px solid var(--ok)}
+.fb.bad{background:var(--bads);border:2px solid var(--bad)}
+.fb.neutral{background:#fff;border:2px solid var(--line)}
+.fb ul{margin:6px 0 0;padding-left:20px}
+.fb details{margin-top:8px}
+.fb summary{cursor:pointer;font-weight:650;color:var(--pri)}
+.hints{margin:16px 0 4px;border-top:1px dashed var(--line);padding-top:12px}
+.hintbar{display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{border:2px solid var(--acc);background:var(--accs);border-radius:12px;padding:7px 12px;font-weight:700;cursor:pointer;min-height:42px;font-size:15px}
+.hbtn.solbtn{border-color:var(--pri);background:var(--pri2)}
+.hbtn.shown{opacity:.55}
+.hbtn:disabled{opacity:.3;cursor:default}
+.hintbox{border-left:5px solid var(--acc);background:var(--accs);padding:10px 12px;border-radius:10px;margin:8px 0;font-size:16px}
+.hintbox.sol{border-color:var(--pri);background:var(--pri2)}
+.confirm{background:#fff;border:2px solid var(--pri);border-radius:12px;padding:12px;margin:10px 0}
+.confirm div{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tim{background:#fff;border:2px dashed var(--M);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:18px}
+.probier{background:#f1ecff;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:16px}
+.probier input{width:70px;font-size:18px;padding:4px 6px;border:2px solid #b9a8e6;border-radius:8px;text-align:center}
+.probier .out{display:block;margin-top:6px;font-weight:600}
+.banner{background:#fff3cd;border:1px solid #e8cf7a;border-radius:10px;padding:6px 10px;font-size:13px;margin:0 0 10px}
+.res{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ring{width:118px;height:118px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:var(--pri)}
+.tlist{list-style:none;padding:0;margin:8px 0}
+.tlist li{display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid #ece8de;font-size:15px}
+.tlist li .i{width:24px;text-align:center}
+.tlist li .t{flex:1}
+.tlist li button{font-size:13px;padding:3px 9px;min-height:0;border-width:1.5px}
+#menu{position:fixed;inset:0;background:rgba(20,25,35,.45);z-index:30;display:flex}
+#menu[hidden]{display:none}
+#menu .panel{background:#fff;width:min(370px,90vw);height:100%;overflow:auto;padding:12px 14px 30px}
+#menu h3{font-size:15px;color:var(--mut);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.mi{display:flex;width:100%;gap:8px;align-items:center;text-align:left;background:none;border:0;border-radius:10px;padding:8px;cursor:pointer;font-size:15px}
+.mi:hover,.mi.cur{background:var(--pri2)}
+.mi .i{width:22px;text-align:center}
+#toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:#1d2433;color:#fff;border-radius:12px;padding:10px 16px;font-size:15px;z-index:40;max-width:90vw;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:.95}
+@media (max-width:480px){
+  html,body{font-size:16px}
+  h1{font-size:25px} h2{font-size:21px}
+  .ttl{font-size:14px}
+  .letter .g{font-size:34px}
+  .prompt{font-size:17px}
+  .tb{min-width:104px}
+  nav#stations{top:54px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <button id="menuBtn" aria-label="Übersicht öffnen">☰</button>
+    <div class="ttl">Winkel an Geradenkreuzungen</div>
+    <div id="pts"></div>
+  </header>
+  <nav id="stations" aria-label="Stationen"></nav>
+  <main id="page"></main>
+</div>
+<footer id="nav"><div class="in"><button class="btn ghost" id="prev">← Zurück</button><span id="pgno"></span><button class="btn primary" id="next">Weiter →</button></div></footer>
+<div id="menu" hidden><div class="panel" id="menuPanel"></div></div>
+<div id="toast" role="status"></div>
+<noscript><p style="padding:20px">Bitte JavaScript aktivieren, damit die Lerneinheit funktioniert.</p></noscript>
+<script>
+'use strict';
+/* =====================================================================
+   Hilfsfunktionen
+   ===================================================================== */
+const GR = {a:'α',b:'β',c:'γ',d:'δ',a2:'α′',b2:'β′',c2:'γ′',d2:'δ′'};
+const KEYS1 = ['a','b','c','d'], KEYS2 = ['a2','b2','c2','d2'], ALL = KEYS1.concat(KEYS2);
+const TERMS = ['Scheitelwinkel','Nebenwinkel','Stufenwinkel','Wechselwinkel'];
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+function shuffle(r,arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip=s=>String(s).replace(/<[^>]*>/g,'');
+const dg=n=>n+'°';
+function parseNum(v){ if(v==null) return NaN; const s=String(v).replace(',','.').replace(/[°\s]/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return Number(s); }
+
+/* Winkelbeziehungen (Beschriftung gegen den Uhrzeigersinn, α rechts oben) */
+const ptOf=k=>k.length>1?2:1, baseOf=k=>k[0], IDX={a:0,b:1,c:2,d:3}, BASE=['a','b','c','d'];
+const withPt=(b,p)=>p===2?b+'2':b;
+const scheitel=k=>withPt(BASE[(IDX[baseOf(k)]+2)%4],ptOf(k));
+const neben=k=>[withPt(BASE[(IDX[baseOf(k)]+1)%4],ptOf(k)),withPt(BASE[(IDX[baseOf(k)]+3)%4],ptOf(k))];
+const stufen=k=>ptOf(k)===1?k+'2':k[0];
+const WI={c:'a2',d:'b2',a2:'c',b2:'d'}; // Wechselwinkel zwischen den Parallelen
+const WA={a:'c2',b:'d2',c2:'a',d2:'b'}; // Wechselwinkel außen
+const wechsel=k=>WI[k]||WA[k];
+const INNER=['c','d','a2','b2'];
+function relation(x,y){
+  if(x===y) return null;
+  if(ptOf(x)===ptOf(y)) return scheitel(x)===y?'S':'N';
+  if(stufen(x)===y) return 'St';
+  if(WI[x]===y) return 'W';
+  if(WA[x]===y) return 'Wa';
+  return null;
+}
+const REL_NAME={S:'Scheitelwinkel',N:'Nebenwinkel',St:'Stufenwinkel',W:'Wechselwinkel',Wa:'Wechselwinkel'};
+function sizes(th,ph){ph=ph||0;const t2=th-ph;return{a:th,b:180-th,c:th,d:180-th,a2:t2,b2:180-t2,c2:t2,d2:180-t2};}
+
+/* =====================================================================
+   SCORM-Anbindung (2004 mit Rückfall auf 1.2)
+   ===================================================================== */
+const LMS=(function(){
+  let api=null,ver=null,on=false,done=false,t0=Date.now(),timer=null;
+  function scan(w,key){let n=0;try{while(w&&n<12){if(w[key])return w[key];if(!w.parent||w.parent===w)break;w=w.parent;n++;}}catch(e){}return null;}
+  function find(){
+    const wins=[window];
+    try{if(window.opener)wins.push(window.opener);}catch(e){}
+    try{if(window.top&&window.top.opener)wins.push(window.top.opener);}catch(e){}
+    for(const key of ['API_1484_11','API']) for(const w of wins){const a=scan(w,key);if(a)return[a,key==='API'?'12':'2004'];}
+    return[null,null];
+  }
+  const ok=r=>r===true||r==='true';
+  const diag={found:false,ver:null,init:null,initErr:'',errs:[],commits:0,commitFails:0};
+  function lastErr(){try{const c=String(ver==='2004'?api.GetLastError():api.LMSGetLastError());let m='';try{m=String(ver==='2004'?api.GetErrorString(c):api.LMSGetErrorString(c));}catch(e){}return c+(m?' – '+m:'');}catch(e){return'?';}}
+  function note(k,v){diag.errs.push({k,v:String(v).slice(0,40),e:lastErr()});if(diag.errs.length>30)diag.errs.shift();}
+  const MAP12={'cmi.location':'cmi.core.lesson_location','cmi.entry':'cmi.core.entry','cmi.exit':'cmi.core.exit','cmi.score.raw':'cmi.core.score.raw','cmi.score.min':'cmi.core.score.min','cmi.score.max':'cmi.core.score.max','cmi.session_time':'cmi.core.session_time','cmi.learner_name':'cmi.core.student_name'};
+  const K=k=>ver==='12'?(MAP12[k]||k):k;
+  function init(){
+    [api,ver]=find(); diag.found=!!api; diag.ver=ver; if(!api) return false;
+    try{on=ok(ver==='2004'?api.Initialize(''):api.LMSInitialize(''));}catch(e){on=false;}
+    diag.init=on; if(!on) diag.initErr=lastErr();
+    return on;
+  }
+  function get(k){if(!on||done)return'';try{const v=ver==='2004'?api.GetValue(K(k)):api.LMSGetValue(K(k));return v==null?'':String(v);}catch(e){return'';}}
+  function set(k,v){if(!on||done)return false;try{const r=ok(ver==='2004'?api.SetValue(K(k),String(v)):api.LMSSetValue(K(k),String(v)));if(!r)note(K(k),v);return r;}catch(e){diag.errs.push({k:K(k),v:'',e:String(e)});return false;}}
+  function commit(){if(!on||done)return;clearTimeout(timer);timer=null;try{const r=ok(ver==='2004'?api.Commit(''):api.LMSCommit(''));diag.commits++;if(!r){diag.commitFails++;note('Commit','');}}catch(e){diag.commitFails++;diag.errs.push({k:'Commit',v:'',e:String(e)});}}
+  function mode(){return get(ver==='2004'?'cmi.mode':'cmi.core.lesson_mode');}
+  function credit(){return get(ver==='2004'?'cmi.credit':'cmi.core.credit');}
+  function commitSoon(){if(!on||done)return;clearTimeout(timer);timer=setTimeout(commit,1200);}
+  function status(){return ver==='2004'?get('cmi.completion_status'):get('cmi.core.lesson_status');}
+  function setStatus(complete,prog){
+    if(!on)return;
+    if(ver==='2004'){set('cmi.completion_status',complete?'completed':'incomplete');if(prog>0)set('cmi.progress_measure',Math.max(0,Math.min(1,prog)).toFixed(2));}
+    else{const cur=get('cmi.core.lesson_status');if(cur==='completed'||cur==='passed')return;set('cmi.core.lesson_status',complete?'completed':'incomplete');}
+  }
+  function setScore(pct){if(!on)return;set('cmi.score.min',0);set('cmi.score.max',100);set('cmi.score.raw',pct);if(ver==='2004')set('cmi.score.scaled',(pct/100).toFixed(4));}
+  function sessionTime(){const s=Math.max(0,Math.round((Date.now()-t0)/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;if(ver==='2004')return`PT${h}H${m}M${x}S`;const p=n=>String(n).padStart(2,'0');return`${p(h)}:${p(m)}:${p(x)}`;}
+  function finish(){if(!on||done)return;set('cmi.session_time',sessionTime());set('cmi.exit','suspend');commit();done=true;try{ver==='2004'?api.Terminate(''):api.LMSFinish('');}catch(e){}}
+  function firstName(){const n=get('cmi.learner_name').trim();if(!n)return'';if(n.includes(','))return n.split(',')[1].trim().split(/\s+/)[0]||'';return n.split(/\s+/)[0];}
+  function interaction(id,o,store){
+    if(!on)return;
+    try{
+      let n=store.ix[id];const fresh=n==null;
+      if(fresh){const c=parseInt(get('cmi.interactions._count'),10);n=isNaN(c)?(store.nx||0):Math.max(c,store.nx||0);}
+      const pre=`cmi.interactions.${n}.`;
+      if(fresh){
+        if(!set(pre+'id','T_'+id)){const c=parseInt(get('cmi.interactions._count'),10);if(isNaN(c)||c===n)return;n=c;if(!set(`cmi.interactions.${n}.id`,'T_'+id))return;}
+        set(`cmi.interactions.${n}.type`,ver==='2004'?'other':'performance');
+        store.ix[id]=n;store.nx=n+1;
+      }
+      const p=`cmi.interactions.${n}.`;
+      if(ver==='2004'){set(p+'description',o.desc.slice(0,240));set(p+'learner_response',o.resp.slice(0,3900));set(p+'result',o.ok?'correct':'incorrect');set(p+'weighting',o.w);set(p+'timestamp',new Date().toISOString().slice(0,19));}
+      else{set(p+'student_response',o.resp.slice(0,250));set(p+'result',o.ok?'correct':'wrong');set(p+'weighting',o.w);}
+    }catch(e){}
+  }
+  return{init,get,set,commit,commitSoon,status,setStatus,setScore,finish,firstName,interaction,mode,credit,diag,get on(){return on;},get ver(){return ver;}};
+})();
+
+/* =====================================================================
+   Zeichnungen (SVG)
+   ===================================================================== */
+const f1=n=>Math.round(n*10)/10;
+function P(c,r,a){const t=a*Math.PI/180;return[c[0]+r*Math.cos(t),c[1]-r*Math.sin(t)];}
+function wedgeD(c,r,a1,a2){const p1=P(c,r,a1),p2=P(c,r,a2),L=(a2-a1)>180?1:0;return`M${f1(c[0])} ${f1(c[1])}L${f1(p1[0])} ${f1(p1[1])}A${r} ${r} 0 ${L} 0 ${f1(p2[0])} ${f1(p2[1])}Z`;}
+function arcD(c,r,a1,a2){const p1=P(c,r,a1),p2=P(c,r,a2),L=(a2-a1)>180?1:0;return`M${f1(p1[0])} ${f1(p1[1])}A${r} ${r} 0 ${L} 0 ${f1(p2[0])} ${f1(p2[1])}`;}
+function layout(mode,th,ph){
+  ph=ph||0;
+  if(mode==='single'){const c=[210,125];return{W:420,H:250,single:true,pts:{1:c},sec:{a:[1,0,th],b:[1,th,180],c:[1,180,180+th],d:[1,180+th,360]},lines:[{c,dir:0},{c,dir:th}]};}
+  const gy=95,hy=205,half=55/Math.tan(th*Math.PI/180),S1=[210+half,gy],S2=[210-half,hy];
+  return{W:420,H:300,pts:{1:S1,2:S2},
+    sec:{a:[1,0,th],b:[1,th,180],c:[1,180,180+th],d:[1,180+th,360],a2:[2,ph,th],b2:[2,th,ph+180],c2:[2,ph+180,th+180],d2:[2,th+180,ph+360]},
+    lines:[{c:S1,dir:0,name:'g'},{c:S2,dir:ph,name:'h'},{c:S1,dir:th,name:'s'}]};
+}
+function rays(Lt,k,len){
+  const [pi,a1,a2]=Lt.sec[k],c=Lt.pts[pi],o=Lt.pts[pi===1?2:1];
+  return[a1,a2].map(a=>{
+    if(o){const ang=((Math.atan2(-(o[1]-c[1]),o[0]-c[0])*180/Math.PI)+360)%360;const d=Math.abs((((a%360)-ang)+540)%360-180);if(d<0.5)return[c,o];}
+    return[c,P(c,len,a)];
+  });
+}
+/* o: {mode, th, ph, lab:{k:{t,v,cls}}, hl:{k:cls}, click, act, ov:[[k1,k2,cls]], ccw, cap} */
+function fig(o){
+  const Lt=layout(o.mode,o.th,o.ph),single=!!Lt.single,keys=single?KEYS1:ALL;
+  const lab=o.lab||{},hl=o.hl||{};
+  const R=single?100:56,rArc=single?30:22,rFill=single?46:36;
+  let s=`<svg class="fig" viewBox="0 0 ${Lt.W} ${Lt.H}" role="img" aria-label="${esc(o.aria||'Zeichnung einer Geradenkreuzung')}">`;
+  for(const k of keys){const[pi,a1,a2]=Lt.sec[k];s+=`<path class="wf ${hl[k]||''}" data-w="${k}" d="${wedgeD(Lt.pts[pi],rFill,a1,a2)}"/>`;}
+  if(o.ov)for(const[k1,k2,cls]of o.ov){for(const k of[k1,k2])for(const[a,b]of rays(Lt,k,78))s+=`<line class="ov ${cls}" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;}
+  for(const ln of Lt.lines){const a=P(ln.c,-800,ln.dir),b=P(ln.c,800,ln.dir);s+=`<line class="ln" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;}
+  if(o.mode==='par'){for(const pi of[1,2]){const y=Lt.pts[pi][1],x=40;s+=`<path class="chev" d="M${x-5} ${y-6}L${x+3} ${y}L${x-5} ${y+6}"/>`;}}
+  for(const k of keys){if(!lab[k])continue;const[pi,a1,a2]=Lt.sec[k];const gap=Math.min(6,(a2-a1)/6);s+=`<path class="arc ${lab[k].cls==='given'?'given':''}" d="${arcD(Lt.pts[pi],rArc,a1+gap,a2-gap)}"/>`;}
+  for(const pi in Lt.pts){const c=Lt.pts[pi];s+=`<circle class="pt" cx="${f1(c[0])}" cy="${f1(c[1])}" r="3.2"/>`;}
+  if(!single){
+    for(const ln of Lt.lines){
+      if(ln.name==='s'){const t=(ln.c[1]-18)/Math.sin(ln.dir*Math.PI/180);let x=ln.c[0]+t*Math.cos(ln.dir*Math.PI/180)+12;x=Math.min(Math.max(x,14),Lt.W-14);s+=`<text class="lname" x="${f1(x)}" y="24">s</text>`;}
+      else{const x=Lt.W-16,y=ln.c[1]-(x-ln.c[0])*Math.tan(ln.dir*Math.PI/180)-8;s+=`<text class="lname" x="${x}" y="${f1(y)}" text-anchor="end">${ln.name}</text>`;}
+    }
+  }
+  if(o.ccw){const c=Lt.pts[1],r=86,A=lab&&Lt.sec;const st=(A.a[1]+A.a[2])/2+14,en=(A.d[1]+A.d[2])/2-14;const p1=P(c,r,st),p2=P(c,r,en);
+    s+=`<path class="ccw" d="M${f1(p1[0])} ${f1(p1[1])}A${r} ${r} 0 1 0 ${f1(p2[0])} ${f1(p2[1])}"/>`;
+    const t=en*Math.PI/180,tx=-Math.sin(t),ty=-Math.cos(t),nx=Math.cos(t),ny=-Math.sin(t);
+    const tip=[p2[0]+tx*9,p2[1]+ty*9],b1=[p2[0]+nx*6,p2[1]+ny*6],b2=[p2[0]-nx*6,p2[1]-ny*6];
+    s+=`<path class="ccwh" d="M${f1(tip[0])} ${f1(tip[1])}L${f1(b1[0])} ${f1(b1[1])}L${f1(b2[0])} ${f1(b2[1])}Z"/>`;}
+  for(const k of keys){
+    const L=lab[k];if(!L)continue;
+    const[pi,a1,a2]=Lt.sec[k],c=Lt.pts[pi],span=a2-a1,mid=(a1+a2)/2;
+    let rl=single?(span<50?64:48):(span<45?50:40);
+    if(L.v!=null&&!single&&span<45)rl=54;
+    if(L.slot&&!single)rl=span<50?55:42;
+    if(L.v!=null&&single)rl+=10;
+    const[x,y]=P(c,rl,mid);
+    if(L.slot){
+      const txt=L.t,w=Math.max(30,txt.length*10+14);
+      s+=`<rect class="slotbox ${L.cls||''}" x="${f1(x-w/2)}" y="${f1(y-14)}" width="${w}" height="28" rx="7"/>`;
+      s+=`<text class="lb ${L.cls&&L.cls.includes('filled')?'':'muted'}" x="${f1(x)}" y="${f1(y+6)}" style="font-size:${txt.length>3?16:19}px">${esc(txt)}</text>`;
+    }else if(L.v!=null){
+      s+=`<text class="lb ${L.cls||''}" x="${f1(x)}" y="${f1(y-3)}">${esc(L.t)}</text><text class="lv ${L.cls==='given'?'':'plain'}" x="${f1(x)}" y="${f1(y+14)}">${esc(L.v)}</text>`;
+    }else s+=`<text class="lb ${L.cls||''}" x="${f1(x)}" y="${f1(y+6)}">${esc(L.t)}</text>`;
+  }
+  if(o.cap)s+=`<text class="cap" x="12" y="22">${esc(o.cap)}</text>`;
+  if(o.click)for(const k of keys){const[pi,a1,a2]=Lt.sec[k];s+=`<path class="hit ${o.act===k?'act':''}" data-k="${k}" d="${wedgeD(Lt.pts[pi],R,a1+1.5,a2-1.5)}"><title>${GR[k]}</title></path>`;}
+  return s+'</svg>';
+}
+const labLetters=(keys,cls)=>{const o={};keys.forEach(k=>o[k]={t:GR[k],cls:cls||''});return o;};
+const labVals=(keys,sz)=>{const o={};keys.forEach(k=>o[k]={t:GR[k],v:dg(sz[k]),cls:''});return o;};
+
+/* =====================================================================
+   Aufgaben
+   ===================================================================== */
+const CH=(id,t)=>({id,t});
+function pairFb(x,y){return v=>{
+  if(!v)return`${GR[x]} und ${GR[y]}: Hier fehlt noch deine Antwort.`;
+  const same=ptOf(x)===ptOf(y);
+  if(same&&(v==='Stufenwinkel'||v==='Wechselwinkel'))return`${GR[x]} und ${GR[y]}: Die beiden liegen an <b>derselben</b> Kreuzung.`;
+  if(!same&&(v==='Scheitelwinkel'||v==='Nebenwinkel'))return`${GR[x]} und ${GR[y]}: Die beiden liegen an <b>verschiedenen</b> Kreuzungen.`;
+  if(same)return`${GR[x]} und ${GR[y]}: Liegen sie sich gegenüber oder nebeneinander?`;
+  return`${GR[x]} und ${GR[y]}: Gleiche Ecke (F) oder über Kreuz zwischen den Parallelen (Z)?`;
+};}
+function pickFb(x,want){return v=>{
+  if(!v)return`Zu ${GR[x]}: Du hast noch keinen Winkel angetippt.`;
+  if(v===x)return`Zu ${GR[x]}: Du hast ${GR[x]} selbst angetippt – gesucht ist sein ${want}.`;
+  const r=relation(x,v);
+  if(r)return`Zu ${GR[x]}: ${GR[v]} ist ein ${REL_NAME[r]} von ${GR[x]} – gesucht ist aber der ${want}.`;
+  return`Zu ${GR[x]}: ${GR[v]} ist kein besonderer Partner von ${GR[x]}. Gesucht ist der ${want}.`;
+};}
+function numF(k,ans,extra){return Object.assign({k,type:'num',label:GR[k]||k,name:GR[k]||k,ans,ak:GR[k]?k:null},extra||{});}
+
+const TASKS=[
+/* ---------- Station 2: Begriffe ---------- */
+{id:'A1',st:2,lvl:'B',title:'Griechische Buchstaben',max:4,
+ gen:r=>({order:shuffle(r,['Alpha','Beta','Gamma','Delta'])}),
+ build:p=>({kind:'slots',
+  prompt:'Ordne jedem griechischen Buchstaben seinen Namen zu.',
+  how:'Tippe auf einen Namen – er landet im markierten Kästchen. Tippst du ein gefülltes Kästchen zweimal an, wird es wieder leer.',
+  fields:[['a','α','Alpha'],['b','β','Beta'],['c','γ','Gamma'],['d','δ','Delta']].map(([k,g,a])=>({k,type:'slot',label:`<span class="glyph">${g}</span>`,name:g,ans:a})),
+  chips:p.order.map(n=>CH(n,n)),reuse:false,
+  hints:[
+   'Sprich die Namen langsam aus: <b>Al</b>-pha, <b>Be</b>-ta, <b>Gam</b>-ma, <b>Del</b>-ta. Der erste Laut passt zu einem Buchstaben aus unserem ABC.',
+   'α ist das griechische <b>a</b>, β das <b>b</b>, γ das <b>g</b> und δ das <b>d</b>. Kleine Merkhilfe: β sieht fast aus wie ein B, δ wie ein d mit Schnörkel.',
+   'α = Alpha<br>β = Beta<br>γ = Gamma<br>δ = Delta']})},
+
+{id:'A2',st:2,lvl:'B',title:'Welcher Begriff passt?',max:4,
+ gen:r=>({order:shuffle(r,['S','N','St','W'])}),
+ build:p=>{const D={S:'liegen sich an einer Kreuzung <b>gegenüber</b> – gleich groß',N:'liegen an einer Kreuzung <b>nebeneinander</b> – zusammen 180°',St:'liegen an zwei Parallelen in der <b>gleichen Ecke</b> (F-Figur) – gleich groß',W:'liegen an zwei Parallelen <b>über Kreuz</b> auf verschiedenen Seiten von s (Z-Figur) – gleich groß'};
+ return{kind:'slots',
+  prompt:'Ordne jedem Begriff die passende Beschreibung zu.',
+  how:'Tippe auf eine Beschreibung – sie landet im markierten Kästchen.',
+  fields:[['S','Scheitelwinkel'],['N','Nebenwinkel'],['St','Stufenwinkel'],['W','Wechselwinkel']].map(([k,n])=>({k,type:'slot',label:`<b>${n}</b>`,wide:true,name:n,ans:k})),
+  chips:p.order.map(k=>CH(k,D[k])),reuse:false,
+  hints:[
+   'Die Namen verraten viel: <b>Scheitel</b> = Spitze an Spitze, <b>Neben</b> = daneben, <b>Stufe</b> = gleiche Lage wie auf einer Treppe, <b>Wechsel</b> = die Seite wechselt.',
+   'Nur Nebenwinkel ergeben zusammen 180°. Stufen- und Wechselwinkel brauchen zwei Parallelen: Stufenwinkel bilden ein <b>F</b>, Wechselwinkel ein <b>Z</b>.',
+   'Scheitelwinkel: liegen sich gegenüber – gleich groß<br>Nebenwinkel: liegen nebeneinander – zusammen 180°<br>Stufenwinkel: gleiche Ecke (F) – gleich groß<br>Wechselwinkel: über Kreuz (Z) – gleich groß']};}},
+
+{id:'A3',st:2,lvl:'B',title:'Winkel richtig beschriften',max:3,
+ gen:r=>({th:ri(r,48,66),order:shuffle(r,['b','c','d'])}),
+ build:p=>({kind:'slots',figSlots:true,
+  prompt:'α ist schon eingetragen. Trage β, γ und δ an der richtigen Stelle ein. Denk dran: Ihr beschriftet <b>gegen den Uhrzeigersinn</b>.',
+  how:'Tippe einen Buchstaben an – er landet im markierten Winkel. Du kannst auch zuerst auf einen Winkel in der Zeichnung tippen.',
+  fig:{mode:'single',th:p.th,given:{a:null},letters:false},
+  fields:['b','c','d'].map(k=>({k,type:'slot',name:'Winkel '+({b:'links oben',c:'links unten',d:'rechts unten'})[k],ans:k})),
+  chips:p.order.map(k=>CH(k,GR[k])),reuse:false,bigChips:true,
+  hints:[
+   'Gegen den Uhrzeigersinn heißt: andersherum, als sich die Zeiger einer Uhr drehen. Von α (rechts oben) geht es also zuerst nach <b>links oben</b>.',
+   'Gehe von α aus im Kreis weiter: links oben → links unten → rechts unten. Die Buchstaben kommen in der Reihenfolge α, β, γ, δ.',
+   'β links oben, γ links unten, δ rechts unten. So liegt γ genau gegenüber von α.']})},
+
+/* ---------- Station 3: Winkelpaare ---------- */
+{id:'B1',st:3,lvl:'B',title:'Winkelpaare an einer Kreuzung',max:4,
+ gen:r=>{const th=ri(r,52,66);const SP=[['a','c'],['b','d'],['a2','c2'],['b2','d2']],NP=[['a','b'],['b','c'],['c','d'],['a','d'],['a2','b2'],['b2','c2'],['c2','d2'],['a2','d2']];
+  const s=shuffle(r,SP).slice(0,2),n=shuffle(r,NP).slice(0,2);return{th,items:shuffle(r,s.concat(n)).map(pr=>r()<.5?pr:[pr[1],pr[0]])};},
+ build:p=>({kind:'form',
+  prompt:'Die beiden Winkel liegen jeweils an <b>derselben</b> Kreuzung. Wie heißt das Winkelpaar?',
+  how:'Tippe auf eine Aufgabe – dann leuchten die beiden Winkel in der Zeichnung auf.',
+  fig:{mode:'par',th:p.th},
+  fields:p.items.map(([x,y],i)=>({k:'i'+i,type:'choice',label:`<b>${GR[x]}</b> und <b>${GR[y]}</b> sind …`,name:`${GR[x]} und ${GR[y]}`,opts:TERMS,ans:REL_NAME[relation(x,y)],hl:[x,y],fb:pairFb(x,y)})),
+  hints:[
+   'Beide Winkel liegen an derselben Kreuzung. Dann kommen nur <b>zwei</b> der vier Begriffe in Frage.',
+   'Berühren sich die Winkel nur in der Spitze und liegen sich <b>gegenüber</b>? → Scheitelwinkel.<br>Liegen sie <b>nebeneinander</b> und teilen sich einen Schenkel? → Nebenwinkel.',
+   p.items.map(([x,y])=>{const r=relation(x,y);return`${GR[x]} und ${GR[y]}: ${r==='S'?'liegen sich gegenüber → <b>Scheitelwinkel</b>':'liegen nebeneinander → <b>Nebenwinkel</b>'}`;}).join('<br>')]})},
+
+{id:'B2',st:3,lvl:'B',title:'Winkelpaare an zwei Kreuzungen',max:4,
+ gen:r=>{const th=ri(r,52,66);const st=shuffle(r,[['a','a2'],['b','b2'],['c','c2'],['d','d2']]).slice(0,2);const w=[['c','a2'],['d','b2']];
+  return{th,items:shuffle(r,st.concat(w)).map(pr=>r()<.5?pr:[pr[1],pr[0]])};},
+ build:p=>({kind:'form',
+  prompt:'Jetzt liegen die Winkel an <b>verschiedenen</b> Kreuzungen. Wie heißt das Winkelpaar? (g ∥ h)',
+  how:'Tippe auf eine Aufgabe – dann leuchten die beiden Winkel in der Zeichnung auf.',
+  fig:{mode:'par',th:p.th},
+  fields:p.items.map(([x,y],i)=>({k:'i'+i,type:'choice',label:`<b>${GR[x]}</b> und <b>${GR[y]}</b> sind …`,name:`${GR[x]} und ${GR[y]}`,opts:TERMS,ans:REL_NAME[relation(x,y)],hl:[x,y],fb:pairFb(x,y)})),
+  hints:[
+   'Ein Winkel liegt oben an g, der andere unten an h. Also kann es kein Scheitel- oder Nebenwinkel sein.',
+   '<b>Stufenwinkel</b> liegen an beiden Kreuzungen in der <b>gleichen Ecke</b> (z. B. beide rechts oben) – wie ein F.<br><b>Wechselwinkel</b> liegen beide <b>zwischen g und h</b>, aber auf verschiedenen Seiten von s – wie ein Z.',
+   p.items.map(([x,y])=>{const r=relation(x,y);return`${GR[x]} und ${GR[y]}: ${r==='St'?'gleiche Ecke → <b>Stufenwinkel</b>':'über Kreuz zwischen den Parallelen → <b>Wechselwinkel</b>'}`;}).join('<br>')]})},
+
+{id:'B3',st:3,lvl:'B',title:'Tippe den richtigen Winkel an',max:3,
+ gen:r=>{const th=ri(r,52,66);
+  const x1=pick(r,ALL),a1=stufen(x1);
+  const x2=pick(r,INNER.filter(k=>k!==x1&&k!==a1&&WI[k]!==a1&&WI[k]!==x1)),a2=WI[x2];
+  const c3=ALL.filter(k=>![x1,a1,x2,a2].includes(k)&&![a1,a2].includes(scheitel(k)));
+  const x3=pick(r,c3);
+  return{th,items:shuffle(r,[['St',x1],['W',x2],['S',x3]])};},
+ build:p=>{const W={St:['Stufenwinkel',stufen],W:['Wechselwinkel',k=>WI[k]],S:['Scheitelwinkel',scheitel]};
+ return{kind:'pick',
+  prompt:'Tippe in der Zeichnung den gesuchten Winkel an. (g ∥ h)',
+  how:'Die markierte Zeile ist aktiv: Tippe dann auf den passenden Winkel in der Zeichnung. Der Bezugswinkel ist gelb hervorgehoben.',
+  fig:{mode:'par',th:p.th},
+  fields:p.items.map(([t,x],i)=>({k:'i'+i,type:'pick',x,label:`den <b>${W[t][0]}</b> zu <b>${GR[x]}</b>`,name:`${W[t][0]} zu ${GR[x]}`,ans:[W[t][1](x)],fb:pickFb(x,W[t][0])})),
+  hints:[
+   'Überlege zuerst: Liegt der gesuchte Winkel an der <b>gleichen</b> Kreuzung oder an der <b>anderen</b>?',
+   '<b>Scheitelwinkel:</b> gleiche Kreuzung, genau gegenüber.<br><b>Stufenwinkel:</b> andere Kreuzung, gleiche Ecke.<br><b>Wechselwinkel:</b> andere Kreuzung, zwischen den Parallelen, andere Seite von s.',
+   p.items.map(([t,x])=>`${W[t][0]} zu ${GR[x]}: <b>${GR[W[t][1](x)]}</b>`).join('<br>')]};}},
+
+{id:'B4',st:3,lvl:'M',title:'Wahr oder falsch?',max:5,
+ gen:r=>({order:shuffle(r,[0,1,2,3,4])}),
+ build:p=>{const S=[
+   ['Nebenwinkel sind immer gleich groß.','falsch','Nebenwinkel ergänzen sich zu 180°. Gleich groß sind sie nur, wenn beide 90° haben.'],
+   ['Scheitelwinkel sind immer gleich groß.','wahr','Scheitelwinkel sind immer gleich groß – auch ohne Parallelen.'],
+   ['Stufenwinkel sind auch dann gleich groß, wenn g und h nicht parallel sind.','falsch','Stufen- und Wechselwinkel sind nur an Parallelen gleich groß.'],
+   ['Hat ein Winkel an einer Kreuzung 90°, dann haben alle vier Winkel dort 90°.','wahr','Scheitelwinkel: 90°. Nebenwinkel: 180° − 90° = 90°.'],
+   ['Zwei Nebenwinkel können beide stumpf sein.','falsch','Zwei stumpfe Winkel (je über 90°) hätten zusammen mehr als 180°.']];
+ return{kind:'form',
+  prompt:'Entscheide: Ist die Aussage wahr oder falsch?',
+  fields:p.order.map((j,i)=>({k:'i'+i,type:'choice',label:S[j][0],name:`„${S[j][0]}“`,opts:['wahr','falsch'],ans:S[j][1],fb:v=>v?`„${S[j][0]}“ – überleg nochmal mit einem Zahlenbeispiel.`:`„${S[j][0]}“ – hier fehlt noch deine Antwort.`})),
+  hints:[
+   'Probiere jede Aussage mit einem Zahlenbeispiel aus, z. B. α = 70°.',
+   'Nebenwinkel: 70° + 110° = 180°. Stumpf heißt größer als 90°. Und: Stufen- und Wechselwinkel sind nur an <b>Parallelen</b> gleich groß.',
+   p.order.map(j=>`„${S[j][0]}“ → <b>${S[j][1]}</b>. ${S[j][2]}`).join('<br>')]};}},
+
+{id:'B5',st:3,lvl:'M',title:'Alle gleich großen Winkel finden',max:3,
+ gen:r=>({th:ri(r,50,64)}),
+ build:p=>({kind:'pickset',
+  prompt:'Tippe <b>alle</b> Winkel an, die genauso groß sind wie β. (β selbst nicht, g ∥ h)',
+  how:'Tippst du einen Winkel nochmal an, wird er wieder abgewählt.',
+  fig:{mode:'par',th:p.th,given:{b:null}},
+  fields:[{k:'set',type:'pickset',w:3,ans:['d','b2','d2'],name:'Auswahl',fb:v=>{v=v||[];const good=v.filter(k=>['d','b2','d2'].includes(k)).length,wrong=v.length-good;return`Du hast ${good} von 3 Winkeln gefunden${wrong?` – aber ${wrong===1?'ein Winkel gehört':wrong+' Winkel gehören'} nicht dazu`:''}.`;}}],
+  hints:[
+   'Es sind genau <b>drei</b> Winkel.',
+   '<b>Profi-Trick:</b> An zwei Parallelen sind alle <b>stumpfen</b> Winkel gleich groß – und alle spitzen auch. β ist stumpf. Welche Winkel sind auch stumpf?',
+   'δ (Scheitelwinkel von β), β′ (Stufenwinkel von β) und δ′ (Scheitelwinkel von β′).']})},
+
+/* ---------- Station 4: Winkel berechnen ---------- */
+{id:'C1',st:4,lvl:'B',title:'Winkel an einer Kreuzung berechnen',max:3,
+ gen:r=>({v:ri(r,38,72)}),
+ build:p=>{const v=p.v,w=180-v;return{kind:'form',
+  prompt:`Gegeben ist <b>α = ${v}°</b>. Berechne β, γ und δ.`,
+  how:'Die Zeichnung ist maßstabsgetreu: Spitze Winkel sind kleiner als 90°, stumpfe größer.',
+  fig:{mode:'single',th:v,given:{a:v},ask:['b','c','d']},
+  fields:[numF('b',w),numF('c',v),numF('d',w)],
+  hints:[
+   'Suche für jeden gesuchten Winkel die Beziehung zu α: Liegt er <b>neben</b> α oder α <b>gegenüber</b>?',
+   'β und δ liegen neben α → <b>Nebenwinkel</b> → zusammen mit α 180°.<br>γ liegt α gegenüber → <b>Scheitelwinkel</b> → gleich groß wie α.',
+   `<div class="calc">β = 180° − ${v}° = ${w}° <span class="r">(Nebenwinkel von α)</span><br>γ = α = ${v}° <span class="r">(Scheitelwinkel)</span><br>δ = 180° − ${v}° = ${w}° <span class="r">(Nebenwinkel von α)</span></div>`]};}},
+
+{id:'C2',st:4,lvl:'B',title:'Mit Stufenwinkeln rechnen',max:3,
+ gen:r=>({v:ri(r,48,75)}),
+ build:p=>{const v=p.v,w=180-v;return{kind:'form',
+  prompt:`g ∥ h. Gegeben ist <b>α = ${v}°</b>. Berechne α′, γ und β′.`,
+  fig:{mode:'par',th:v,given:{a:v},ask:['a2','c','b2']},
+  fields:[numF('a2',v),numF('c',v),numF('b2',w)],
+  hints:[
+   'α′ liegt an der unteren Kreuzung in der <b>gleichen Ecke</b> wie α. Wie heißt so ein Winkelpaar?',
+   'α und α′ sind <b>Stufenwinkel</b> → gleich groß. γ ist <b>Scheitelwinkel</b> von α. β′ liegt neben α′ → <b>Nebenwinkel</b>.',
+   `<div class="calc">α′ = α = ${v}° <span class="r">(Stufenwinkel)</span><br>γ = α = ${v}° <span class="r">(Scheitelwinkel)</span><br>β′ = 180° − α′ = 180° − ${v}° = ${w}° <span class="r">(Nebenwinkel von α′)</span></div>`]};}},
+
+{id:'C3',st:4,lvl:'B',title:'Winkelgrößen zuordnen',max:7,
+ gen:r=>{const th=ri(r,42,68);return{th,w:180-th,swap:r()<.5};},
+ build:p=>{const w=p.w,x=180-w,sz=sizes(p.th);const keys=['a','c','d','a2','b2','c2','d2'];
+ return{kind:'slots',figSlots:true,
+  prompt:`g ∥ h. Gegeben ist <b>β = ${w}°</b>. Ordne jedem Winkel die richtige Größe zu.`,
+  how:'Der markierte Winkel ist aktiv: Tippe auf die passende Größe. Du kannst auch zuerst einen Winkel in der Zeichnung antippen.',
+  fig:{mode:'par',th:p.th,given:{b:w},letters:false},
+  fields:keys.map(k=>({k,type:'slot',name:GR[k],ans:sz[k]===w?'o':'s'})),
+  chips:p.swap?[CH('o',dg(w)),CH('s',dg(x))]:[CH('s',dg(x)),CH('o',dg(w))],reuse:true,bigChips:true,
+  fbAll:'Die rot markierten Winkel in der Zeichnung stimmen noch nicht (oder sind noch leer). Schau genau hin: Ist der Winkel spitz oder stumpf?',
+  hints:[
+   `In dieser Figur gibt es nur <b>zwei</b> verschiedene Winkelgrößen. Die eine ist ${w}°. Welche ist die andere?`,
+   `Die andere Größe ist 180° − ${w}° = ${x}° (Nebenwinkel von β).<br>Stumpfe Winkel sind ${w}° groß, spitze Winkel ${x}°. Schau genau hin: Welche Winkel sehen spitz aus?`,
+   `<div class="calc">${w}°: δ <span class="r">(Scheitelwinkel von β)</span>, β′ <span class="r">(Stufenwinkel von β)</span>, δ′ <span class="r">(Stufenwinkel von δ)</span><br>${x}°: α, γ <span class="r">(Nebenwinkel von β)</span>, α′, γ′ <span class="r">(Stufenwinkel von α, γ)</span></div>`]};}},
+
+{id:'C4',st:4,lvl:'B',title:'Herleitung in zwei Schritten',max:4,
+ gen:r=>({v:ri(r,40,70)}),
+ build:p=>{const v=p.v,w=180-v;return{kind:'form',
+  prompt:`g ∥ h. Gegeben ist <b>γ = ${v}°</b>. Gesucht ist <b>β′</b>. Rechne in zwei Schritten und begründe jeden Schritt.`,
+  fig:{mode:'par',th:v,given:{c:v},ask:['a2','b2']},
+  layout:[`<b>Schritt 1:</b> α′ = {s1}°, denn γ und α′ sind {r1}.`,`<b>Schritt 2:</b> β′ = {s2}°, denn α′ und β′ sind {r2}.`],
+  fields:[numF('a2',v,{k:'s1',inline:true}),{k:'r1',type:'sel',name:'Begründung Schritt 1',opts:TERMS,ans:'Wechselwinkel'},numF('b2',w,{k:'s2',inline:true}),{k:'r2',type:'sel',name:'Begründung Schritt 2',opts:TERMS,ans:'Nebenwinkel'}],
+  hints:[
+   'Von γ kommst du nicht direkt zu β′. Nimm <b>α′</b> als Zwischenstation.',
+   'γ und α′ liegen beide zwischen den Parallelen, auf verschiedenen Seiten von s – das ist ein <b>Z</b>.<br>α′ und β′ liegen an der unteren Kreuzung <b>nebeneinander</b>.',
+   `<div class="calc">Schritt 1: α′ = γ = ${v}° <span class="r">(Wechselwinkel)</span><br>Schritt 2: β′ = 180° − α′ = 180° − ${v}° = ${w}° <span class="r">(Nebenwinkel)</span></div>`]};}},
+
+{id:'C5',st:4,lvl:'B',title:'Alle acht Winkel bestimmen',max:7,
+ gen:r=>{const th=ri(r,40,70);return{th,w:180-th};},
+ build:p=>{const w=p.w,x=180-w,sz=sizes(p.th);return{kind:'form',
+  prompt:`g ∥ h. Gegeben ist <b>δ′ = ${w}°</b>. Berechne alle anderen sieben Winkel.`,
+  how:'Tipp: Fang an der Kreuzung an, an der du schon einen Winkel kennst.',
+  fig:{mode:'par',th:p.th,given:{d2:w},ask:['a','b','c','d','a2','b2','c2']},
+  fields:[['a2','unten (an h)'],['b2','unten (an h)'],['c2','unten (an h)'],['a','oben (an g)'],['b','oben (an g)'],['c','oben (an g)'],['d','oben (an g)']].map(([k,g])=>numF(k,sz[k],{grp:g})),
+  hints:[
+   'Fang unten an, wo δ′ liegt: Welche Winkel liegen dort <b>neben</b> δ′, welcher liegt δ′ <b>gegenüber</b>?',
+   'Unten: β′ ist Scheitelwinkel von δ′, α′ und γ′ sind Nebenwinkel von δ′.<br>Oben: Jeder Winkel ist so groß wie sein <b>Stufenwinkel</b> unten (α = α′, β = β′, …).',
+   `<div class="calc">β′ = δ′ = ${w}° <span class="r">(Scheitelwinkel)</span><br>α′ = 180° − ${w}° = ${x}° <span class="r">(Nebenwinkel)</span><br>γ′ = α′ = ${x}° <span class="r">(Scheitelwinkel)</span><br>α = α′ = ${x}° <span class="r">(Stufenwinkel)</span><br>β = β′ = ${w}° <span class="r">(Stufenwinkel)</span><br>γ = γ′ = ${x}° <span class="r">(Stufenwinkel)</span><br>δ = δ′ = ${w}° <span class="r">(Stufenwinkel)</span></div>`]};}},
+
+{id:'C6',st:4,lvl:'M',title:'Achtung: nicht parallel!',max:5,
+ gen:r=>{const th=ri(r,55,68),ph=pick(r,[-14,-12,-10,10,12]);return{th,ph,v2:th-ph,order:shuffle(r,['p','w','s'])};},
+ build:p=>{const v1=p.th,v2=p.v2,O={p:'Weil g und h nicht parallel sind – Stufenwinkel sind nur an Parallelen gleich groß.',w:'Weil α und α′ Wechselwinkel sind.',s:'Weil Stufenwinkel zusammen immer 180° ergeben.'};
+ return{kind:'form',
+  prompt:`Hier sind g und h <b>nicht parallel</b>. Gegeben sind <b>α = ${v1}°</b> und <b>α′ = ${v2}°</b>. Berechne γ, δ, γ′ und β′.`,
+  fig:{mode:'nonpar',th:p.th,ph:p.ph,given:{a:v1,a2:v2},ask:['c','d','c2','b2'],cap:'g und h sind nicht parallel'},
+  fields:[numF('c',v1),numF('d',180-v1),numF('c2',v2),numF('b2',180-v2),
+   {k:'why',type:'choice',long:true,label:'Warum ist α′ hier nicht so groß wie α?',name:'Begründung',opts:p.order.map(k=>[k,O[k]]),ans:'p',fb:v=>v?'Die Begründung passt noch nicht. Was ist in dieser Zeichnung anders als sonst?':'Wähle noch eine Begründung aus.'}],
+  hints:[
+   'Weil g und h nicht parallel sind, darfst du <b>nicht</b> mit Stufen- oder Wechselwinkeln rechnen. Welche Winkelbeziehungen bleiben übrig?',
+   'Rechne jede Kreuzung für sich – nur mit <b>Scheitel- und Nebenwinkeln</b>: oben mit α, unten mit α′.',
+   `<div class="calc">Oben: γ = α = ${v1}° <span class="r">(Scheitelwinkel)</span>, δ = 180° − ${v1}° = ${180-v1}° <span class="r">(Nebenwinkel)</span><br>Unten: γ′ = α′ = ${v2}° <span class="r">(Scheitelwinkel)</span>, β′ = 180° − ${v2}° = ${180-v2}° <span class="r">(Nebenwinkel)</span></div>Stufenwinkel sind nur an Parallelen gleich groß – hier sind g und h nicht parallel.`]};}},
+
+{id:'C7',st:4,lvl:'M',title:'Knobelaufgabe mit zwei Bedingungen',max:3,
+ gen:r=>{if(r()<.5){const k=pick(r,[2,3,4]);return{mode:'mult',k,a:180/(k+1)};}const d=pick(r,[20,30,40,50,60]);return{mode:'diff',d,a:(180-d)/2};},
+ build:p=>{const a=p.a,b=180-a;const cond=p.mode==='mult'?`β ist <b>${p.k}-mal so groß</b> wie α`:`β ist <b>um ${p.d}° größer</b> als α`;
+ return{kind:'form',
+  prompt:`g ∥ h. α und β sind Nebenwinkel, und ${cond}. Wie groß sind α, β und γ′?`,
+  how:'Im Probierfeld kannst du Werte ausprobieren – das zählt nicht.',
+  fig:{mode:'par',th:a,ask:['a','b','c2']},
+  helper:p.mode==='mult'?{mode:'mult',k:p.k}:{mode:'diff',d:p.d},
+  fields:[numF('a',a),numF('b',b),numF('c2',a)],
+  hints:[
+   'α und β sind Nebenwinkel – also gilt <b>α + β = 180°</b>. Setze im Probierfeld für α eine Zahl ein und schau, ob 180° herauskommt.',
+   p.mode==='mult'?`β ist ${p.k}-mal so groß wie α. Zusammen sind das ${p.k+1} gleich große Teile: ${p.k+1} · α = 180°. Teile also 180° durch ${p.k+1}.`:`Nimm von 180° erst die ${p.d}° weg, um die β größer ist. Der Rest wird gerecht auf α und β verteilt: 2 · α = 180° − ${p.d}°.`,
+   (p.mode==='mult'?`<div class="calc">α = 180° : ${p.k+1} = ${a}°<br>β = ${p.k} · ${a}° = ${b}° <span class="r">(Probe: ${a}° + ${b}° = 180° ✓)</span>`:`<div class="calc">2 · α = 180° − ${p.d}° = ${180-p.d}° → α = ${180-p.d}° : 2 = ${a}°<br>β = ${a}° + ${p.d}° = ${b}° <span class="r">(Probe: ${a}° + ${b}° = 180° ✓)</span>`)+`<br>γ′ = α′ = α = ${a}° <span class="r">(γ′ ist Scheitelwinkel von α′, α′ ist Stufenwinkel von α)</span></div>`]};}},
+
+{id:'C8',st:4,lvl:'M',title:'Fehlerdetektiv',max:2,
+ gen:r=>({v:ri(r,48,72),order:shuffle(r,['ok','m90','nie'])}),
+ build:p=>{const v=p.v,w=180-v,O={ok:'β′ und α sind gar keine Stufenwinkel. Der Stufenwinkel von α ist α′.',m90:'Tim hätte 90° abziehen müssen.',nie:'Stufenwinkel sind nie gleich groß.'};
+ return{kind:'form',
+  prompt:`g ∥ h. Tim soll β′ berechnen. Gegeben ist <b>α = ${v}°</b>. Tim schreibt:<div class="tim">β′ = α = ${v}°, weil β′ und α Stufenwinkel sind.</div>Finde Tims Fehler und rechne richtig.`,
+  fig:{mode:'par',th:v,given:{a:v},ask:['b2']},
+  fields:[{k:'f',type:'choice',long:true,label:'Was ist an Tims Lösung falsch?',name:'Tims Fehler',opts:p.order.map(k=>[k,O[k]]),ans:'ok',fb:v2=>v2?'Tims Fehler ist ein anderer. Suche α und β′ in der Zeichnung.':'Wähle noch eine Antwort aus.'},numF('b2',w)],
+  hints:[
+   'Suche α und β′ in der Zeichnung. Liegen die beiden wirklich in der <b>gleichen Ecke</b>?',
+   'Der Stufenwinkel von α ist <b>α′</b> (beide rechts oben). β′ liegt direkt <b>neben</b> α′.',
+   `Tims Fehler: β′ und α sind keine Stufenwinkel.<div class="calc">α′ = α = ${v}° <span class="r">(Stufenwinkel)</span><br>β′ = 180° − α′ = 180° − ${v}° = ${w}° <span class="r">(Nebenwinkel)</span></div>`]};}}
+];
+
+/* =====================================================================
+   Zustand, Punkte, Speichern
+   ===================================================================== */
+let STATE=null, cur=0, PRACTICE={}, H={}, MODE='', CREDIT='';
+const UI={act:null,armed:null,focus:null,confirm:false};
+const ts=id=>STATE.t[id]||(STATE.t[id]={v:{},k:[],h:0,o:0,d:0,p:0,r:0});
+function taskCtx(T){
+  const pr=PRACTICE[T.id];
+  const seed=pr?pr.seed:((STATE.s^hashStr(T.id))>>>0);
+  const r=mulberry32(seed),p=T.gen(r),spec=T.build(p);
+  return{pr,p,spec,st:pr?pr.st:ts(T.id)};
+}
+function isCorrect(f,v){
+  switch(f.type){
+    case'num':return parseNum(v)===f.ans;
+    case'pick':return!!v&&f.ans.includes(v);
+    case'pickset':return(v||[]).slice().sort().join()===f.ans.slice().sort().join();
+    default:return v!=null&&v===f.ans;
+  }
+}
+function totals(){
+  let b=0,bm=0,m=0,mm=0,bd=0,bn=0,md=0,mn=0;
+  for(const T of TASKS){const st=STATE.t[T.id],p=st?st.p:0,d=!!(st&&st.d);
+    if(T.lvl==='B'){b+=p;bm+=T.max;bn++;if(d)bd++;}else{m+=p;mm+=T.max;mn++;if(d)md++;}}
+  return{b,bm,m,mm,bd,bn,md,mn,pct:Math.round(100*b/bm),complete:bd===bn,prog:bd/bn};
+}
+let saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);saveTimer=null;
+  if(!LMS.on)return;
+  const t=totals();
+  LMS.setScore(t.pct);LMS.setStatus(t.complete,t.prog);
+  LMS.set('cmi.suspend_data',JSON.stringify(STATE));
+  LMS.set('cmi.location',PAGES[cur].id);
+  LMS.commitSoon();
+}
+function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(save,1500);}
+function valStr(f,v,spec){
+  if(v==null||v==='')return'–';
+  if(f.type==='slot'){const c=(spec.chips||[]).find(c=>c.id===v);return c?strip(c.t).slice(0,30):v;}
+  if(f.type==='pick')return GR[v]||v;
+  if(f.type==='pickset')return(v||[]).map(k=>GR[k]).join(' ');
+  if(f.opts){const o=f.opts.map(normOpt).find(o=>o.id===v);if(o)return strip(o.t).slice(0,40);}
+  return String(v).slice(0,30);
+}
+function report(T,st,spec){
+  const ans=spec.fields.map(f=>`${strip(f.name||f.k)}=${valStr(f,st.v[f.k],spec)}`).join(', ');
+  const resp=`Punkte ${st.p}/${T.max}; Prüfungen ${st.r}; Tipps ${Math.min(st.h,2)}${st.o?'; Lösungsweg angesehen':''}; ${ans}`;
+  LMS.interaction(T.id,{desc:`${T.id} ${T.lvl==='M'?'(M) ':''}${T.title}`,resp,ok:!!(st.d&&!st.o&&st.p===T.max),w:T.max},STATE);
+}
+
+/* =====================================================================
+   Seiten
+   ===================================================================== */
+const STATIONS=[{n:1,name:'Lerninfo'},{n:2,name:'Begriffe'},{n:3,name:'Winkelpaare'},{n:4,name:'Berechnen'},{n:5,name:'Ergebnis'}];
+const PAGES=[
+  {id:'start',st:1,title:'Start',render:pStart},
+  {id:'i1',st:1,title:'Griechische Buchstaben',render:pInfo1},
+  {id:'i2',st:1,title:'Scheitel- und Nebenwinkel',render:pInfo2},
+  {id:'i3',st:1,title:'Stufen- und Wechselwinkel',render:pInfo3},
+  {id:'i4',st:1,title:'Merkzettel und Rechenweg',render:pInfo4},
+  ...TASKS.map(T=>({id:T.id,st:T.st,title:T.title,task:T})),
+  {id:'end',st:5,title:'Dein Ergebnis',render:pResult}
+];
+
+function pStart(el){
+  const name=LMS.firstName();
+  el.innerHTML=`
+  <div class="hero">
+    <div class="kicker">Mathe · Klasse 7 · Wiederholung</div>
+    <h1>Winkel an Geradenkreuzungen</h1>
+    <p>${name?`Hallo ${esc(name)}! `:''}Hier wiederholst du, wie man Winkel benennt und welche Winkel an Geradenkreuzungen gleich groß sind. Danach wendest du alles in Aufgaben an.</p>
+    <span class="meta">⏱ ca. 35–45 Minuten</span>
+  </div>
+  <div class="card"><h3>Dein Weg</h3>
+    <ol class="way"><li><b>Lerninfo:</b> Buchstaben, Scheitel-, Neben-, Stufen- und Wechselwinkel</li><li><b>Begriffe</b> zuordnen</li><li><b>Winkelpaare</b> erkennen</li><li>Winkel <b>berechnen</b></li><li>Dein <b>Ergebnis</b></li></ol></div>
+  <div class="card"><h3>So helfen dir die Tipps</h3>
+    <div class="tipsteps">
+      <div><span class="tb">💡 Tipp 1</span><span>Ein Denkanstoß – kostet nichts.</span></div>
+      <div><span class="tb">💡 Tipp 2</span><span>So kannst du anfangen – kostet nichts.</span></div>
+      <div><span class="tb sol">📖 Lösungsweg</span><span>Die ganze Herleitung. Dann gibt es für diese Aufgabe aber keine Punkte.</span></div>
+    </div>
+    <p>Du darfst so oft prüfen, wie du willst. Probier ruhig aus!</p></div>
+  <div class="card"><h3>Basis und ★ M</h3>
+    <p><span class="badge B">Basis</span> Diese Aufgaben machen alle.<br><span class="badge M">★ M</span> Diese Aufgaben sind für Niveau M. Niveau G: freiwillig – trau dich!</p></div>
+  <p class="small">Du kannst jederzeit aufhören. Dein Stand wird in Moodle gespeichert, und beim nächsten Mal machst du dort weiter.</p>
+  <button class="btn primary big" data-act="next">Los geht's →</button>`;
+}
+
+function pInfo1(el){
+  el.innerHTML=`
+  <span class="badge">Station 1 · Lerninfo</span>
+  <h2>Griechische Buchstaben</h2>
+  <p>Winkel bezeichnen wir mit kleinen <b>griechischen Buchstaben</b>:</p>
+  <div class="letters">${[['α','Alpha','wie a'],['β','Beta','wie b'],['γ','Gamma','wie g'],['δ','Delta','wie d']].map(([g,n,w])=>`<div class="letter"><div class="g">${g}</div><div class="n">${n}</div><div class="w">${w}</div></div>`).join('')}</div>
+  <h3>So beschriftet ihr die Winkel</h3>
+  <p>Zwei Geraden schneiden sich in einem Punkt. Dabei entstehen <b>vier Winkel</b>. Ihr beschriftet sie <b>gegen den Uhrzeigersinn</b> – also andersherum, als die Uhrzeiger laufen: α, β, γ, δ.</p>
+  <div class="figwrap">${fig({mode:'single',th:58,lab:labLetters(KEYS1),ccw:true,aria:'Vier Winkel an einer Kreuzung, gegen den Uhrzeigersinn beschriftet'})}</div>
+  <h3>Und bei zwei Kreuzungen?</h3>
+  <p>Schneidet eine Gerade s zwei Geraden g und h, gibt es zwei Kreuzungen. Die Winkel an der zweiten Kreuzung bekommen einen <b>Strich</b>: α′ (sprich: „Alpha Strich“), β′, γ′, δ′.</p>
+  <div class="figwrap">${fig({mode:'par',th:58,lab:labLetters(ALL),aria:'Zwei Parallelen g und h, geschnitten von s, acht Winkel beschriftet'})}</div>
+  <p class="small">Die kleinen Pfeilspitzen auf g und h bedeuten: g und h sind <b>parallel</b>. Man schreibt g ∥ h.</p>`;
+}
+
+function pInfo2(el){
+  const S={th:62,sel:'a'};
+  el.innerHTML=`
+  <span class="badge">Station 1 · Lerninfo</span>
+  <h2>Scheitelwinkel und Nebenwinkel</h2>
+  <p>Probier aus: <b>Tippe einen Winkel an</b> und <b>dreh die Gerade</b> mit dem Schieberegler.</p>
+  <div class="figwrap"><div id="ex"></div><label class="slider">Gerade drehen<input type="range" min="30" max="150" value="62" id="sl"></label></div>
+  <div id="exinfo"></div>
+  <div class="merk S"><h4><span class="dot" style="background:var(--S)"></span>Scheitelwinkel</h4>Scheitelwinkel liegen sich an einer Kreuzung <b>gegenüber</b>. Sie sind <b>gleich groß</b>.<div class="f">α = γ<br>β = δ</div></div>
+  <div class="merk N"><h4><span class="dot" style="background:var(--N)"></span>Nebenwinkel</h4>Nebenwinkel liegen an einer Kreuzung <b>nebeneinander</b>. Zusammen bilden sie eine gerade Linie, also <b>180°</b>.<div class="f">α + β = 180°</div></div>
+  <p class="small">Beobachte: Egal, wie du drehst – gegenüberliegende Winkel bleiben gleich groß, und nebeneinanderliegende ergeben immer 180°.</p>`;
+  function draw(){
+    const sz=sizes(S.th),sc=scheitel(S.sel),nb=neben(S.sel);
+    const hl={[S.sel]:'hl-sel',[sc]:'hl-S',[nb[0]]:'hl-N',[nb[1]]:'hl-N'};
+    el.querySelector('#ex').innerHTML=fig({mode:'single',th:S.th,lab:labVals(KEYS1,sz),hl,click:true});
+    el.querySelector('#exinfo').innerHTML=`
+      <div class="rel S"><b>Scheitelwinkel:</b> ${GR[sc]} liegt ${GR[S.sel]} gegenüber.<br><span class="eq">${GR[S.sel]} = ${GR[sc]} = ${sz[S.sel]}°</span></div>
+      <div class="rel N"><b>Nebenwinkel:</b> ${GR[nb[0]]} und ${GR[nb[1]]} liegen neben ${GR[S.sel]}.<br><span class="eq">${GR[S.sel]} + ${GR[nb[0]]} = ${sz[S.sel]}° + ${sz[nb[0]]}° = 180°</span></div>`;
+  }
+  draw();
+  H.input=e=>{if(e.target.id==='sl'){S.th=+e.target.value;draw();}};
+  H.click=e=>{const t=e.target.closest('[data-k]');if(t){S.sel=t.dataset.k;draw();}};
+}
+
+function pInfo3(el){
+  const S={th:58,sel:'a',F:true,Z:false};
+  el.innerHTML=`
+  <span class="badge">Station 1 · Lerninfo</span>
+  <h2>Stufenwinkel und Wechselwinkel</h2>
+  <p>Jetzt wird es spannend: Die Geraden g und h sind <b>parallel</b> (g ∥ h) und werden von s geschnitten. <b>Tippe einen Winkel an</b> und dreh die Gerade s.</p>
+  <div class="figwrap"><div id="ex"></div>
+    <div class="toggles"><button class="tog St" data-tg="F">F-Figur zeigen</button><button class="tog W" data-tg="Z">Z-Figur zeigen</button></div>
+    <label class="slider">Gerade s drehen<input type="range" min="35" max="145" value="58" id="sl"></label></div>
+  <div id="exinfo"></div>
+  <div class="merk St"><h4><span class="dot" style="background:var(--St)"></span>Stufenwinkel (F-Figur)</h4>Stufenwinkel liegen an den beiden Kreuzungen in der <b>gleichen Ecke</b> – wie Stufen einer Treppe. An Parallelen sind sie <b>gleich groß</b>.<div class="f">α = α′<br>β = β′<br>γ = γ′<br>δ = δ′</div></div>
+  <div class="merk W"><h4><span class="dot" style="background:var(--W)"></span>Wechselwinkel (Z-Figur)</h4>Wechselwinkel liegen an den beiden Kreuzungen <b>über Kreuz</b>: zwischen den Parallelen, aber auf verschiedenen Seiten von s. An Parallelen sind sie <b>gleich groß</b>.<div class="f">γ = α′<br>δ = β′</div><p class="small">Auch α und γ′ sowie β und δ′ (beide außerhalb von g und h) sind Wechselwinkel.</p></div>
+  <div class="merk T"><h4>⚠️ Wichtig</h4>Stufen- und Wechselwinkel sind nur dann gleich groß, wenn g und h <b>parallel</b> sind!</div>`;
+  function draw(){
+    const sz=sizes(S.th),k=S.sel,sc=scheitel(k),nb=neben(k),sf=stufen(k),wx=wechsel(k),inner=!!WI[k];
+    const hl={[k]:'hl-sel',[sc]:'hl-S',[nb[0]]:'hl-N',[nb[1]]:'hl-N',[sf]:'hl-St',[wx]:'hl-W'};
+    const ov=[];if(S.F)ov.push([k,sf,'St']);if(S.Z)ov.push([k,wx,'W']);
+    el.querySelector('#ex').innerHTML=fig({mode:'par',th:S.th,lab:labVals(ALL,sz),hl,click:true,ov});
+    el.querySelectorAll('[data-tg]').forEach(b=>b.classList.toggle('on',!!S[b.dataset.tg]));
+    el.querySelector('#exinfo').innerHTML=`
+      <div class="rel St"><b>Stufenwinkel</b> zu ${GR[k]}: ${GR[sf]} (gleiche Ecke)<br><span class="eq">${GR[k]} = ${GR[sf]} = ${sz[k]}°</span></div>
+      <div class="rel W"><b>Wechselwinkel</b> zu ${GR[k]}: ${GR[wx]} ${inner?'(über Kreuz, zwischen g und h)':'(über Kreuz, beide außerhalb von g und h)'}<br><span class="eq">${GR[k]} = ${GR[wx]} = ${sz[k]}°</span></div>
+      <div class="rel S"><b>Scheitelwinkel</b> zu ${GR[k]}: ${GR[sc]}<br><span class="eq">${GR[k]} = ${GR[sc]} = ${sz[k]}°</span></div>
+      <div class="rel N"><b>Nebenwinkel</b> zu ${GR[k]}: ${GR[nb[0]]} und ${GR[nb[1]]}<br><span class="eq">${GR[k]} + ${GR[nb[0]]} = ${sz[k]}° + ${sz[nb[0]]}° = 180°</span></div>`;
+  }
+  draw();
+  H.input=e=>{if(e.target.id==='sl'){S.th=+e.target.value;draw();}};
+  H.click=e=>{const tg=e.target.closest('[data-tg]');if(tg){S[tg.dataset.tg]=!S[tg.dataset.tg];draw();return;}const t=e.target.closest('[data-k]');if(t){S.sel=t.dataset.k;draw();}};
+}
+
+function pInfo4(el){
+  const sz=sizes(56),hl={};ALL.forEach(k=>hl[k]=sz[k]<90?'hl-acute':'hl-obtuse');
+  el.innerHTML=`
+  <span class="badge">Station 1 · Lerninfo</span>
+  <h2>Merkzettel und Rechenweg</h2>
+  <table class="sum"><tr><th>Winkelpaar</th><th>Wo liegen sie?</th><th>Was gilt?</th></tr>
+   <tr><td><b style="color:var(--S)">Scheitelwinkel</b></td><td>gleiche Kreuzung, gegenüber</td><td>gleich groß</td></tr>
+   <tr><td><b style="color:var(--N)">Nebenwinkel</b></td><td>gleiche Kreuzung, nebeneinander</td><td>zusammen 180°</td></tr>
+   <tr><td><b style="color:var(--St)">Stufenwinkel</b></td><td>zwei Kreuzungen, gleiche Ecke (F)</td><td>gleich groß, wenn g ∥ h</td></tr>
+   <tr><td><b style="color:var(--W)">Wechselwinkel</b></td><td>zwei Kreuzungen, über Kreuz (Z)</td><td>gleich groß, wenn g ∥ h</td></tr></table>
+  <h3>🌟 Profi-Trick</h3>
+  <p>An zwei Parallelen gibt es nur <b>zwei</b> verschiedene Winkelgrößen: Alle <b style="color:var(--St)">spitzen</b> Winkel sind gleich groß, alle <b style="color:var(--N)">stumpfen</b> auch. Und: spitz + stumpf = 180°.</p>
+  <div class="figwrap">${fig({mode:'par',th:56,lab:labVals(ALL,sz),hl})}</div>
+  <h3>So schreibst du deinen Rechenweg</h3>
+  <ol class="steps">
+    <li>Suche den <b>gegebenen Winkel</b> in der Zeichnung.</li>
+    <li>Wie liegt der <b>gesuchte Winkel</b> dazu? Scheitel-, Neben-, Stufen- oder Wechselwinkel?</li>
+    <li><b>Rechne</b> und schreib die <b>Begründung</b> in Klammern dazu.</li>
+  </ol>
+  <p>Beispiel: g ∥ h und α = 65°.</p>
+  <div class="calc">β = 180° − 65° = 115° <span class="r">(Nebenwinkel von α)</span><br>α′ = α = 65° <span class="r">(Stufenwinkel)</span><br>γ′ = α′ = 65° <span class="r">(Scheitelwinkel)</span></div>
+  <p>Kommst du nicht direkt zum Ziel? Such dir einen <b>Zwischenwinkel</b>!</p>
+  <button class="btn primary big" data-act="next">Weiter zu den Übungen →</button>`;
+}
+
+function pResult(el){
+  const t=totals(),open=TASKS.filter(T=>T.lvl==='B'&&!(STATE.t[T.id]&&STATE.t[T.id].d));
+  const ico=T=>{const st=STATE.t[T.id];if(!st)return'○';if(st.o)return'👁';if(st.d)return'✓';if(st.p>0||st.r>0)return'✏️';return'○';};
+  const pctCol=t.pct>=80?'var(--ok)':t.pct>=50?'var(--pri)':'var(--M)';
+  el.innerHTML=`
+  <span class="badge">Station 5</span>
+  <h2>Dein Ergebnis</h2>
+  <div class="card res">
+    <div class="ring" style="background:conic-gradient(${pctCol} ${t.pct*3.6}deg,#e9e5da 0);"><div style="background:#fff;border-radius:50%;width:92px;height:92px;display:flex;align-items:center;justify-content:center;color:${pctCol}">${t.pct}%</div></div>
+    <div><div><b>Basisaufgaben:</b> ${t.b} von ${t.bm} Punkten</div><div>${t.bd} von ${t.bn} Aufgaben erledigt</div><div style="margin-top:4px"><b>★ M-Aufgaben:</b> ${t.m} von ${t.mm} Punkten</div></div>
+  </div>
+  ${open.length?`<div class="fb neutral"><b>Noch offen:</b> ${open.map(T=>`<button class="btn ghost" style="min-height:34px;padding:3px 10px;margin:3px" data-act="goto" data-p="${PAGES.findIndex(p=>p.id===T.id)}">${T.id}</button>`).join('')}<br><span class="small">Bearbeite noch diese Basisaufgaben, dann ist die Lerneinheit abgeschlossen.</span></div>`
+   :`<div class="fb ok"><b>🎉 Geschafft!</b> Du hast alle Basisaufgaben bearbeitet.${LMS.on?' Dein Ergebnis ist in Moodle gespeichert.':''}</div>`}
+  <div class="card"><h3>Alle Aufgaben</h3><ul class="tlist">${TASKS.map(T=>{const st=STATE.t[T.id];return`<li><span class="i">${ico(T)}</span><span class="t">${T.id} · ${T.title}${T.lvl==='M'?' <span class="badge M">★ M</span>':''}</span><span>${st?st.p:0}/${T.max}</span><button class="btn ghost" data-act="goto" data-p="${PAGES.findIndex(p=>p.id===T.id)}">öffnen</button></li>`;}).join('')}</ul>
+  <p class="small">✓ gelöst · ✏️ angefangen · 👁 Lösungsweg angesehen · ○ noch offen. Gelöste Aufgaben kannst du mit neuen Zahlen weiterüben.</p></div>
+  <div class="card"><h3>Das nimmst du mit</h3>
+   <div class="calc">Scheitelwinkel: gleich groß<br>Nebenwinkel: zusammen 180°<br>Stufenwinkel (F): gleich groß, wenn g ∥ h<br>Wechselwinkel (Z): gleich groß, wenn g ∥ h</div></div>
+  ${LMS.on?'<p class="small">Du kannst das Fenster jetzt schließen. Dein Stand ist gespeichert.</p>':''}`;
+}
+
+/* ---------- Aufgabenseite ---------- */
+function figOpts(spec,st,marks){
+  const F=spec.fig,keys=F.mode==='single'?KEYS1:ALL,lab={},hl={},given=F.given||{};
+  for(const k of keys){
+    if(k in given){lab[k]=given[k]==null?{t:GR[k],cls:'given'}:{t:GR[k],v:dg(given[k]),cls:'given'};hl[k]='hl-given';}
+    else if(F.ask&&F.ask.includes(k))lab[k]={t:GR[k],cls:'ask'};
+    else if(F.letters!==false)lab[k]={t:GR[k],cls:F.ask?'muted':''};
+  }
+  if(spec.kind==='slots'&&spec.figSlots){
+    for(const f of spec.fields){const c=spec.chips.find(c=>c.id===st.v[f.k]);
+      lab[f.k]={slot:true,t:c?strip(c.t):'?',cls:(c?'filled':'')+(marks[f.k]?' '+marks[f.k]:'')};
+      if(UI.act===f.k)hl[f.k]='hl-act';}
+  }
+  for(const f of spec.fields)if(f.ak&&marks[f.k])hl[f.ak]=marks[f.k]==='ok'?'hl-ok':'hl-bad';
+  if(UI.focus){const f=spec.fields.find(x=>x.k===UI.focus);if(f&&f.hl)f.hl.forEach(k=>hl[k]='hl-sel');}
+  if(spec.kind==='pick'){
+    const f=spec.fields.find(x=>x.k===UI.act);
+    if(f){hl[f.x]='hl-ref';const v=st.v[f.k];if(v&&v!==f.x)hl[v]=marks[f.k]?(marks[f.k]==='ok'?'hl-ok':'hl-bad'):'hl-sel';}
+  }
+  if(spec.kind==='pickset'){const f=spec.fields[0];(st.v.set||[]).forEach(k=>hl[k]=marks.set?(f.ans.includes(k)?'hl-ok':'hl-bad'):'hl-sel');}
+  const clickable=spec.kind==='pick'||spec.kind==='pickset'||(spec.kind==='slots'&&spec.figSlots);
+  return{mode:F.mode,th:F.th,ph:F.ph||0,lab,hl,click:clickable,act:spec.figSlots?UI.act:null,cap:F.cap};
+}
+function numFb(f,raw){
+  const n=parseNum(raw),nm=f.name;
+  if(raw==null||String(raw).trim()==='')return`${nm}: Hier fehlt noch eine Zahl.`;
+  if(isNaN(n))return`${nm}: Bitte nur eine Zahl eingeben, z. B. 65.`;
+  if(n<=0||n>=180)return`${nm}: Ein Winkel an einer Kreuzung liegt zwischen 0° und 180°.`;
+  if(f.ans!==90&&n===180-f.ans)return`${nm}: Das ist die andere Winkelgröße. ${nm} ist ${f.ans<90?'spitz (kleiner als 90°)':'stumpf (größer als 90°)'}.`;
+  if((f.ans<90)!==(n<90))return`${nm}: Schau auf die Zeichnung – ist der Winkel spitz oder stumpf?`;
+  return`${nm}: Prüfe deine Rechnung nochmal.`;
+}
+function fbText(f,v){
+  if(f.type==='num')return numFb(f,v);
+  if(f.fb)return f.fb(v);
+  if(f.type==='slot')return v?`${f.name}: Das passt noch nicht.`:`${f.name}: noch leer.`;
+  return v?`${f.name}: Das passt noch nicht.`:`${f.name}: Hier fehlt noch eine Antwort.`;
+}
+const normOpt=o=>Array.isArray(o)?{id:o[0],t:o[1]}:{id:o,t:o};
+function fieldHtml(f,st,mark){
+  const v=st.v[f.k];
+  if(f.type==='num'){
+    const inp=`<input id="f_${f.k}" data-f="${f.k}" ${f.ak?`data-ak="${f.ak}"`:''} inputmode="numeric" maxlength="6" autocomplete="off" aria-label="${esc(strip(f.name))} in Grad" value="${esc(v==null?'':v)}">`;
+    if(f.inline)return`<span class="inl ${mark}">${inp}</span>`;
+    return`<div class="numcell ${mark}"><label for="f_${f.k}">${f.label} =</label>${inp}<span class="deg">°</span></div>`;
+  }
+  if(f.type==='sel'){
+    return`<span class="inl ${mark}"><select data-f="${f.k}" aria-label="${esc(f.name)}"><option value="">– auswählen –</option>${f.opts.map(normOpt).map(o=>`<option value="${esc(o.id)}" ${v===o.id?'selected':''}>${o.t}</option>`).join('')}</select></span>`;
+  }
+  if(f.type==='choice'){
+    return`<div class="row ${mark} ${UI.focus===f.k?'focus':''}" data-row="${f.k}"><div class="q" data-focus="${f.k}">${f.label}</div><div class="opts ${f.long?'long':''}">${f.opts.map(normOpt).map(o=>`<button class="opt ${v===o.id?'on':''}" data-f="${f.k}" data-opt="${esc(o.id)}">${o.t}</button>`).join('')}</div></div>`;
+  }
+  return'';
+}
+function renderTask(el,T){
+  const ctx=taskCtx(T),{pr,spec,st}=ctx;
+  const marks={};spec.fields.forEach(f=>{if(st.k.includes(f.k))marks[f.k]=isCorrect(f,st.v[f.k])?'ok':'bad';});
+  if((spec.kind==='slots'||spec.kind==='pick')&&UI.act==null){const e=spec.fields.find(f=>!st.v[f.k]);UI.act=e?e.k:(spec.kind==='pick'?spec.fields[0].k:null);}
+  let h=`<div><span class="badge">Station ${T.st} · ${T.id}</span>${T.lvl==='M'?'<span class="badge M">★ M-Aufgabe · für G freiwillig</span>':'<span class="badge B">Basis</span>'}</div>`;
+  h+=`<h2>${T.title}</h2>`;
+  if(pr)h+=`<div class="practice"><span>🧪 <b>Übungsrunde mit neuen Zahlen</b> – zählt nicht für die Punkte.</span><span><button class="btn ghost" data-act="newnums">Neue Zahlen</button> <button class="btn" data-act="endpractice">Zurück zur Aufgabe</button></span></div>`;
+  else{
+    let s,c='';
+    if(st.o){s=`👁 Lösungsweg angesehen – 0 von ${T.max} Punkten. Du kannst trotzdem weiterüben.`;c='sol';}
+    else if(st.d){s=`✓ Gelöst – ${st.p} von ${T.max} Punkten`;c='ok';}
+    else if(st.r>0){s=`Bisher ${st.p} von ${T.max} Punkten – du kannst weiter verbessern.`;}
+    else s=`${T.max} ${T.max===1?'Punkt':'Punkte'} möglich`;
+    h+=`<div class="status ${c}">${s}</div>`;
+  }
+  h+=`<div class="prompt">${spec.prompt}${spec.how?`<span class="how">${spec.how}</span>`:''}</div>`;
+  if(spec.fig)h+=`<div class="figwrap" id="figbox">${fig(figOpts(spec,st,marks))}</div>`;
+  /* Felder */
+  if(spec.kind==='slots'){
+    if(!spec.figSlots)h+=`<div class="slots">${spec.fields.map(f=>{const c=spec.chips.find(c=>c.id===st.v[f.k]);return`<div class="slotrow"><div class="slabel ${f.wide?'wide':''}">${f.label}</div><button class="slot ${c?'filled':''} ${UI.act===f.k?'act':''} ${marks[f.k]||''}" data-slot="${f.k}">${c?c.t:'<span class="ph">hier antippen</span>'}</button></div>`;}).join('')}</div>`;
+    const used=new Set(Object.values(st.v));
+    h+=`<div class="chips"><span class="lbl">${spec.reuse?'Größen (mehrfach verwendbar):':'Antippen zum Einsetzen:'}</span>${spec.chips.map(c=>`<button class="chip ${spec.bigChips?'big':''} ${!spec.reuse&&used.has(c.id)?'used':''} ${UI.armed===c.id?'armed':''}" data-chip="${c.id}">${c.t}</button>`).join('')}</div>`;
+  }else if(spec.kind==='pick'){
+    h+=`<div>${spec.fields.map((f,i)=>{const v=st.v[f.k];return`<button class="row pickrow ${UI.act===f.k?'act':''} ${marks[f.k]||''}" data-prow="${f.k}"><span class="n">${i+1}</span><span class="q">Tippe ${f.label} an.</span><span class="a">${v?GR[v]:'?'}</span></button>`;}).join('')}</div>`;
+  }else if(spec.kind==='pickset'){
+    const sel=st.v.set||[];h+=`<div class="row ${marks.set||''}"><span>Ausgewählt: <b>${sel.length?sel.map(k=>GR[k]).join(', '):'noch nichts'}</b></span></div>`;
+  }else{
+    if(spec.layout){
+      h+=`<div class="chain">${spec.layout.map(line=>line.replace(/\{(\w+)\}/g,(m,k)=>{const f=spec.fields.find(x=>x.k===k);return f?fieldHtml(f,st,marks[k]||''):m;})).join('<br>')}</div>`;
+    }else{
+      const nums=spec.fields.filter(f=>f.type==='num'),others=spec.fields.filter(f=>f.type!=='num');
+      if(nums.length){
+        const groups=[];nums.forEach(f=>{const g=f.grp||'';let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,fs:[]});G.fs.push(f);});
+        h+=groups.map(G=>`${G.g?`<div class="grp">${G.g}</div>`:''}<div class="numgrid">${G.fs.map(f=>fieldHtml(f,st,marks[f.k]||'')).join('')}</div>`).join('');
+      }
+      h+=others.map(f=>fieldHtml(f,st,marks[f.k]||'')).join('');
+    }
+  }
+  if(spec.helper){const hp=spec.helper;h+=`<div class="probier">🧪 <b>Probierfeld</b> (zählt nicht):<br>α = <input data-probier inputmode="numeric" maxlength="6" autocomplete="off" aria-label="α ausprobieren">° &nbsp;→&nbsp; β = ${hp.mode==='mult'?`${hp.k} · α`:`α + ${hp.d}°`}<span class="out" id="probOut">Gib eine Zahl für α ein.</span></div>`;}
+  /* Aktionen + Rückmeldung */
+  const allOk=spec.fields.every(f=>marks[f.k]==='ok');
+  h+=`<div class="actions"><button class="btn primary" data-act="check">Prüfen</button>${T.lvl==='M'&&!st.d&&!pr?'<button class="btn ghost" data-act="next">Überspringen (Niveau G) →</button>':''}</div>`;
+  const checked=spec.fields.filter(f=>marks[f.k]);
+  if(checked.length){
+    if(allOk){
+      const praise=['Super, alles richtig!','Stark – alles richtig!','Richtig gut gemacht!','Klasse, alles stimmt!'][st.r%4];
+      h+=`<div class="fb ok"><b>✓ ${praise}</b>${!pr&&!st.o?` Du bekommst ${st.p} von ${T.max} Punkten.`:''}${st.h<3?`<details><summary>So kommt man drauf</summary><div style="margin-top:6px">${spec.hints[2]}</div></details>`:''}
+        <div class="actions"><button class="btn primary" data-act="next">Weiter →</button><button class="btn" data-act="practice">🧪 Nochmal mit neuen Zahlen</button></div></div>`;
+    }else{
+      const bad=checked.filter(f=>marks[f.k]==='bad'),ok=checked.length-bad.length;
+      if(spec.fields.length===1)h+=`<div class="fb bad">${fbText(spec.fields[0],st.v[spec.fields[0].k])}</div>`;
+      else if(spec.fbAll&&bad.length)h+=`<div class="fb bad"><b>${ok} von ${spec.fields.length} richtig.</b> ${spec.fbAll}</div>`;
+      else h+=`<div class="fb ${bad.length?'bad':'neutral'}"><b>${ok} von ${spec.fields.length} richtig.</b> ${bad.length?'Schau dir die rot markierten nochmal an:':'Prüfe nochmal.'}${bad.length?`<ul>${bad.map(f=>`<li>${fbText(f,st.v[f.k])}</li>`).join('')}</ul>`:''}</div>`;
+    }
+  }
+  /* Tipps */
+  const free=!!pr||st.d;
+  h+=`<div class="hints"><div class="hintbar">`;
+  for(let n=1;n<=3;n++){const shown=st.h>=n,avail=free||n===st.h+1;h+=`<button class="hbtn ${n===3?'solbtn':''} ${shown?'shown':''}" data-act="hint" data-n="${n}" ${!shown&&!avail?'disabled':''}>${n<3?'💡 Tipp '+n:'📖 Lösungsweg'}</button>`;}
+  h+=`</div>`;
+  if(UI.confirm)h+=`<div class="confirm">Wenn du dir den Lösungsweg anzeigen lässt, bekommst du für diese Aufgabe <b>keine Punkte</b> mehr. Trotzdem anzeigen?<div><button class="btn" data-act="solno">Nein, ich probier's noch</button><button class="btn primary" data-act="solyes">Ja, zeigen</button></div></div>`;
+  for(let n=1;n<=Math.min(st.h,3);n++)h+=`<div class="hintbox ${n===3?'sol':''}"><b>${n<3?'Tipp '+n:'Lösungsweg'}:</b> ${spec.hints[n-1]}</div>`;
+  h+=`</div>`;
+  if(!pr&&st.d&&!allOk)h+=`<div class="actions"><button class="btn" data-act="practice">🧪 Mit neuen Zahlen üben</button></div>`;
+  el.innerHTML=bannerHtml()+h;
+
+  const rt=()=>renderTask(el,T);
+  const uncheck=k=>{st.k=st.k.filter(x=>x!==k);};
+  const persist=()=>{if(!pr)saveSoon();};
+  const nextEmpty=after=>{const fs=spec.fields,i=fs.findIndex(f=>f.k===after);for(let j=1;j<=fs.length;j++){const f=fs[(i+j)%fs.length];if(!st.v[f.k])return f.k;}return null;};
+  const place=(k,id)=>{if(!spec.reuse)for(const f of spec.fields)if(st.v[f.k]===id&&f.k!==k){delete st.v[f.k];uncheck(f.k);}st.v[k]=id;uncheck(k);UI.act=nextEmpty(k);persist();};
+  H.click=e=>{
+    const a=e.target.closest('[data-act]');
+    if(a){const act=a.dataset.act;
+      if(act==='check'){doCheck(T,ctx);rt();const fb=el.querySelector('.fb');if(fb)fb.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+      if(act==='hint'){const n=+a.dataset.n;if(n<=st.h)return;if(n===3&&!free){UI.confirm=true;rt();return;}st.h=Math.max(st.h,n);if(!pr){report(T,st,spec);save();}rt();return;}
+      if(act==='solno'){UI.confirm=false;rt();return;}
+      if(act==='solyes'){UI.confirm=false;st.h=3;if(!st.d){st.o=1;st.d=1;st.p=0;}if(!pr){report(T,st,spec);save();}rt();setTimeout(()=>{const b=el.querySelector('.hintbox.sol');if(b)b.scrollIntoView({behavior:'smooth',block:'nearest'});},30);return;}
+      if(act==='practice'||act==='newnums'){PRACTICE[T.id]={seed:(Math.random()*4294967296)>>>0,st:{v:{},k:[],h:0,o:0,d:0,p:0,r:0}};UI.act=null;UI.armed=null;UI.focus=null;rt();window.scrollTo(0,0);return;}
+      if(act==='endpractice'){delete PRACTICE[T.id];UI.act=null;UI.armed=null;UI.focus=null;rt();return;}
+      return;
+    }
+    const chip=e.target.closest('[data-chip]');
+    if(chip){const id=chip.dataset.chip;if(UI.act){place(UI.act,id);UI.armed=null;}else UI.armed=UI.armed===id?null:id;rt();return;}
+    const slot=e.target.closest('[data-slot]');
+    if(slot){slotTap(slot.dataset.slot);return;}
+    const sec=e.target.closest('[data-k]');
+    if(sec){const k=sec.dataset.k;
+      if(spec.kind==='slots'&&spec.figSlots){if(spec.fields.some(f=>f.k===k))slotTap(k);return;}
+      if(spec.kind==='pick'&&UI.act){st.v[UI.act]=k;uncheck(UI.act);const i=spec.fields.findIndex(f=>f.k===UI.act);const nx=spec.fields.slice(i+1).find(f=>!st.v[f.k]);if(nx)UI.act=nx.k;persist();rt();return;}
+      if(spec.kind==='pickset'){const g=spec.fig.given||{};if(k in g)return;const s=new Set(st.v.set||[]);s.has(k)?s.delete(k):s.add(k);st.v.set=[...s];uncheck('set');persist();rt();return;}
+      return;
+    }
+    const prow=e.target.closest('[data-prow]');
+    if(prow){UI.act=prow.dataset.prow;rt();return;}
+    const opt=e.target.closest('[data-opt]');
+    if(opt){const k=opt.dataset.f;st.v[k]=opt.dataset.opt;uncheck(k);UI.focus=k;persist();rt();return;}
+    const foc=e.target.closest('[data-focus]');
+    if(foc){UI.focus=foc.dataset.focus;rt();return;}
+  };
+  function slotTap(k){
+    if(UI.armed){place(k,UI.armed);UI.armed=null;}
+    else if(UI.act===k&&st.v[k]){delete st.v[k];uncheck(k);persist();}
+    else UI.act=k;
+    rt();
+  }
+  H.input=e=>{
+    const t=e.target;
+    if(t.dataset.probier!==undefined){probier(spec.helper,t.value);return;}
+    if(t.dataset.f){st.v[t.dataset.f]=t.value;if(st.k.includes(t.dataset.f)){uncheck(t.dataset.f);const box=t.closest('.numcell,.inl');if(box)box.classList.remove('ok','bad');}persist();}
+  };
+  H.change=e=>{const t=e.target;if(t.tagName==='SELECT'&&t.dataset.f){st.v[t.dataset.f]=t.value||undefined;if(!t.value)delete st.v[t.dataset.f];uncheck(t.dataset.f);const box=t.closest('.inl');if(box)box.classList.remove('ok','bad');persist();}};
+  H.keydown=e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.f){e.preventDefault();doCheck(T,ctx);rt();}};
+  H.focusin=e=>{const ak=e.target.dataset&&e.target.dataset.ak;if(ak){const w=el.querySelector(`#figbox path.wf[data-w="${ak}"]`);if(w&&!/hl-(ok|bad|given)/.test(w.getAttribute('class')))w.classList.add('hl-focus');}};
+  H.focusout=e=>{const ak=e.target.dataset&&e.target.dataset.ak;if(ak){const w=el.querySelector(`#figbox path.wf[data-w="${ak}"]`);if(w)w.classList.remove('hl-focus');}};
+}
+function probier(hp,raw){
+  const out=document.getElementById('probOut');if(!out)return;
+  const a=parseNum(raw);if(isNaN(a)){out.textContent='Gib eine Zahl für α ein.';return;}
+  const b=hp.mode==='mult'?hp.k*a:a+hp.d,s=Math.round((a+b)*100)/100;
+  out.innerHTML=`β = ${Math.round(b*100)/100}° &nbsp;→&nbsp; α + β = ${s}° ${s===180?'<span style="color:var(--ok)">✓ passt!</span>':s<180?'– zu klein, nimm ein größeres α.':'– zu groß, nimm ein kleineres α.'}`;
+}
+function doCheck(T,ctx){
+  const{spec,st,pr}=ctx;
+  st.k=spec.fields.map(f=>f.k);
+  let pts=0,all=true;
+  spec.fields.forEach(f=>{if(isCorrect(f,st.v[f.k]))pts+=(f.w||1);else all=false;});
+  st.r=(st.r||0)+1;
+  if(!st.o)st.p=Math.max(st.p||0,pts);
+  if(all)st.d=1;
+  if(!pr){report(T,st,spec);save();}
+  renderChrome();
+}
+
+/* =====================================================================
+   Rahmen: Kopf, Stationen, Menü, Navigation
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const pageEl=$('#page');
+function pageIcon(i){
+  const pg=PAGES[i];
+  if(pg.task){const st=STATE.t[pg.id];if(!st)return'○';if(st.o)return'👁';if(st.d)return'✓';if(st.p>0||st.r>0)return'✏️';return'○';}
+  return(STATE.vi&(1<<i))?'✓':'○';
+}
+function stationDone(n){const ts_=TASKS.filter(T=>T.st===n&&T.lvl==='B');if(!ts_.length)return n===1?[1,2,3,4].every(i=>STATE.vi&(1<<i)):false;return ts_.every(T=>STATE.t[T.id]&&STATE.t[T.id].d);}
+function renderChrome(){
+  const t=totals();
+  $('#pts').textContent=`${t.b}/${t.bm} P${t.m?` · ★ ${t.m}`:''}`;
+  $('#pts').title=`Basis: ${t.b} von ${t.bm} Punkten · M: ${t.m} von ${t.mm} Punkten`;
+  $('#stations').innerHTML=STATIONS.map(S=>`<button class="stn ${PAGES[cur].st===S.n?'cur':''} ${stationDone(S.n)?'done':''}" data-stn="${S.n}">${S.n} ${S.name}${stationDone(S.n)?' ✓':''}</button>`).join('');
+  $('#prev').disabled=cur===0;
+  $('#next').disabled=cur===PAGES.length-1;
+  $('#pgno').textContent=`${cur+1} / ${PAGES.length}`;
+}
+function bannerHtml(){
+  if(!LMS.on)return'<div class="banner">Vorschau ohne Moodle-Verbindung – Ergebnisse werden nicht gespeichert.</div>';
+  if(MODE==='browse'||MODE==='review')return`<div class="banner">Moodle-${MODE==='browse'?'Vorschaumodus':'Rückblick'}: Moodle wertet diesen Versuch nicht. Zum Testen beim Start „Normal“ wählen.</div>`;
+  if(CREDIT==='no-credit')return'<div class="banner">Dieser Versuch wird von Moodle nicht bewertet (no-credit).</div>';
+  return'';
+}
+function render(){
+  H={};
+  const pg=PAGES[cur];
+  if(pg.task)renderTask(pageEl,pg.task);else pg.render(pageEl);
+  if(!pg.task)pageEl.insertAdjacentHTML('afterbegin',bannerHtml());
+  renderChrome();
+}
+function go(i){
+  i=Math.max(0,Math.min(PAGES.length-1,i));
+  cur=i;STATE.p=cur;STATE.vi|=(1<<cur);
+  PRACTICE={};UI.act=null;UI.armed=null;UI.focus=null;UI.confirm=false;
+  render();window.scrollTo(0,0);save();
+}
+function openMenu(){
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center"><b>Übersicht</b><button class="btn ghost" id="menuClose" style="min-height:36px;padding:4px 12px">✕</button></div>`;
+  for(const S of STATIONS){h+=`<h3>${S.n} · ${S.name}</h3>`;PAGES.forEach((pg,i)=>{if(pg.st!==S.n)return;h+=`<button class="mi ${i===cur?'cur':''}" data-goto="${i}"><span class="i">${pageIcon(i)}</span><span>${pg.task?pg.id+' · ':''}${pg.title}${pg.task&&pg.task.lvl==='M'?' ★':''}</span></button>`;});}
+  h+=`<p class="small" style="margin-top:14px">✓ erledigt · ✏️ angefangen · 👁 Lösungsweg angesehen · ★ M-Aufgabe</p>`;
+  h+=`<button class="btn ghost" id="diagBtn" style="margin-top:8px;font-size:14px;min-height:36px;padding:4px 12px">🔧 Technik-Check (für Lehrkräfte)</button><div id="diagBox"></div>`;
+  $('#menuPanel').innerHTML=h;$('#menu').hidden=false;
+}
+function diagHtml(){
+  const D=LMS.diag,t=totals(),row=(a,b)=>`<tr><td style="padding:4px 8px 4px 0;color:var(--mut)">${a}</td><td style="padding:4px 0"><b>${b}</b></td></tr>`;
+  let h='<div class="card" style="margin:10px 0;font-size:14px;box-shadow:none;border:1px solid var(--line)"><h3 style="font-size:16px">Technik-Check</h3><table>';
+  h+=row('Moodle-Schnittstelle',D.found?`gefunden (SCORM ${D.ver==='12'?'1.2':'2004'})`:'<span style="color:var(--bad)">nicht gefunden</span>');
+  if(D.found)h+=row('Start',D.init?'ok':`<span style="color:var(--bad)">fehlgeschlagen (${esc(D.initErr)})</span>`);
+  if(LMS.on){
+    const m=MODE||'–',c=CREDIT||'–';
+    h+=row('Modus',m==='normal'?'normal – Punkte werden gespeichert':`<span style="color:var(--bad)">${esc(m)} – Moodle wertet nicht</span>`);
+    h+=row('Bewertung',c==='no-credit'?'<span style="color:var(--bad)">no-credit – wird nicht bewertet</span>':esc(c));
+    h+=row('Punkte laut Einheit',`${t.pct} %`);
+    h+=row('Punkte laut Moodle',esc(LMS.get('cmi.score.raw'))||'–');
+    h+=row('Status laut Moodle',esc(LMS.status())||'–');
+    h+=row('Gespeichert',`${D.commits}× ${D.commitFails?`<span style="color:var(--bad)">(${D.commitFails} Fehler)</span>`:'ohne Fehler'}`);
+  }
+  h+='</table>';
+  if(D.errs.length)h+=`<p style="margin:8px 0 2px"><b>Fehlermeldungen von Moodle:</b></p><ul style="margin:0;padding-left:18px">${D.errs.slice(-8).map(e=>`<li>${esc(e.k)} = „${esc(e.v)}“ → ${esc(e.e)}</li>`).join('')}</ul>`;
+  else if(LMS.on)h+='<p style="margin:8px 0 0">Keine Fehlermeldungen von Moodle.</p>';
+  if(!D.found)h+='<p style="margin:8px 0 0">Die Einheit läuft nicht im Moodle-SCORM-Player (z. B. Datei direkt geöffnet oder Moodle-App mit SCORM 2004).</p>';
+  if(LMS.on)h+='<button class="btn" id="diagSave" style="margin-top:8px;min-height:36px;padding:4px 12px;font-size:14px">Jetzt speichern und neu prüfen</button>';
+  return h+'</div>';
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4200);}
+
+pageEl.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');
+  if(a&&a.dataset.act==='next'&&!a.closest('.hints')){go(cur+1);return;}
+  if(a&&a.dataset.act==='goto'){go(+a.dataset.p);return;}
+  H.click&&H.click(e);
+});
+pageEl.addEventListener('input',e=>H.input&&H.input(e));
+pageEl.addEventListener('change',e=>H.change&&H.change(e));
+pageEl.addEventListener('keydown',e=>H.keydown&&H.keydown(e));
+pageEl.addEventListener('focusin',e=>H.focusin&&H.focusin(e));
+pageEl.addEventListener('focusout',e=>H.focusout&&H.focusout(e));
+$('#prev').addEventListener('click',()=>go(cur-1));
+$('#next').addEventListener('click',()=>go(cur+1));
+$('#menuBtn').addEventListener('click',openMenu);
+$('#menu').addEventListener('click',e=>{
+  if(e.target.id==='diagBtn'){$('#diagBox').innerHTML=diagHtml();$('#diagBox').scrollIntoView({block:'nearest'});return;}
+  if(e.target.id==='diagSave'){save();LMS.commit();$('#diagBox').innerHTML=diagHtml();return;}const g=e.target.closest('[data-goto]');if(g){$('#menu').hidden=true;go(+g.dataset.goto);return;}if(e.target.id==='menu'||e.target.id==='menuClose')$('#menu').hidden=true;});
+$('#stations').addEventListener('click',e=>{const b=e.target.closest('[data-stn]');if(b){const n=+b.dataset.stn;go(PAGES.findIndex(p=>p.st===n&&p.id!=='start')>=0?PAGES.findIndex(p=>p.st===n&&(n!==1||p.id==='i1')):0);}});
+window.addEventListener('pagehide',()=>{save();LMS.finish();});
+window.addEventListener('beforeunload',()=>{save();LMS.finish();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();LMS.commit();}});
+
+/* =====================================================================
+   Start
+   ===================================================================== */
+(function init(){
+  LMS.init();
+  MODE=LMS.mode();CREDIT=LMS.credit();
+  let restored=false;
+  const sd=LMS.get('cmi.suspend_data');
+  if(sd){try{const o=JSON.parse(sd);if(o&&o.v===1&&o.t){STATE=o;STATE.ix=STATE.ix||{};STATE.nx=STATE.nx||0;restored=true;}}catch(e){}}
+  if(!restored)STATE={v:1,s:(Math.random()*4294967296)>>>0,p:0,vi:1,t:{},ix:{},nx:0};
+  cur=restored?Math.min(Math.max(STATE.p||0,0),PAGES.length-1):0;
+  STATE.vi|=(1<<cur);
+  render();
+  if(LMS.on){const s=LMS.status();if(s!=='completed'&&s!=='passed')LMS.setStatus(totals().complete,totals().prog);save();LMS.commit();}
+  if(restored&&cur>0)toast(`Willkommen zurück! Du machst bei „${PAGES[cur].title}“ weiter.`);
+})();
+window.__W={TASKS,PAGES,get STATE(){return STATE;},taskCtx,isCorrect,doCheck,totals,go,sizes,relation,LMS};
+</script>
+</body>
+</html>
